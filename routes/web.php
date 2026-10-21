@@ -2,6 +2,9 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\KategoriObatController;
+use App\Http\Controllers\ObatController;
+use App\Http\Controllers\StokController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -27,6 +30,20 @@ Route::middleware('auth')->group(function () {
 
     // Dashboard Utama
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+    // Modul Data Master Obat & Kategori
+    Route::resource('kategori-obat', KategoriObatController::class)->except(['create', 'show', 'edit']);
+    Route::resource('obat', ObatController::class);
+
+    // Modul Manajemen Stok (Batch, Mutasi, & FEFO)
+    Route::prefix('stok')->name('stok.')->group(function () {
+        Route::get('/masuk', [StokController::class, 'masuk'])->name('masuk');
+        Route::post('/masuk', [StokController::class, 'simpanMasuk'])->name('simpan-masuk');
+        Route::get('/keluar', [StokController::class, 'keluar'])->name('keluar');
+        Route::post('/keluar', [StokController::class, 'simpanKeluar'])->name('simpan-keluar');
+        Route::get('/riwayat', [StokController::class, 'riwayat'])->name('riwayat');
+        Route::get('/monitoring-expired', [StokController::class, 'monitoringExpired'])->name('expired');
+    });
 
     // Khusus Role: Pemilik (RBAC Otorisasi Penuh)
     Route::middleware('role:pemilik')->group(function () {
