@@ -6,6 +6,7 @@ use App\Http\Controllers\KategoriObatController;
 use App\Http\Controllers\ObatController;
 use App\Http\Controllers\PemasokController;
 use App\Http\Controllers\PembelianController;
+use App\Http\Controllers\PenjualanController;
 use App\Http\Controllers\StokController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
@@ -55,6 +56,13 @@ Route::middleware('auth')->group(function () {
     Route::get('/pembelian/{pembelian}', [PembelianController::class, 'show'])->name('pembelian.show');
     Route::post('/pembelian/{pembelian}/pelunasan', [PembelianController::class, 'pelunasan'])->name('pembelian.pelunasan');
     Route::get('/pembelian/{pembelian}/cetak', [PembelianController::class, 'cetak'])->name('pembelian.cetak');
+
+    // Modul Transaksi Penjualan (POS / Kasir Pintar)
+    Route::get('/penjualan/baru', [PenjualanController::class, 'create'])->name('penjualan.create');
+    Route::post('/penjualan', [PenjualanController::class, 'store'])->name('penjualan.store');
+    Route::get('/penjualan', [PenjualanController::class, 'index'])->name('penjualan.index');
+    Route::get('/penjualan/{penjualan}', [PenjualanController::class, 'show'])->name('penjualan.show');
+    Route::get('/penjualan/{penjualan}/cetak', [PenjualanController::class, 'cetak'])->name('penjualan.cetak');
 
     // Khusus Role: Pemilik (RBAC Otorisasi Penuh)
     Route::middleware('role:pemilik')->group(function () {
