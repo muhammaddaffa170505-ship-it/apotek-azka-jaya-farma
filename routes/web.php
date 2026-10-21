@@ -4,6 +4,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\KategoriObatController;
 use App\Http\Controllers\KeuanganController;
+use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\ObatController;
 use App\Http\Controllers\PemasokController;
 use App\Http\Controllers\PembelianController;
@@ -72,8 +73,18 @@ Route::middleware('auth')->group(function () {
     Route::put('/keuangan/{keuangan}', [KeuanganController::class, 'update'])->name('keuangan.update');
     Route::delete('/keuangan/{keuangan}', [KeuanganController::class, 'destroy'])->name('keuangan.destroy');
 
+    // Modul Laporan Penjualan & Persediaan (Kasir & Pemilik)
+    Route::get('/laporan/penjualan', [LaporanController::class, 'penjualan'])->name('laporan.penjualan');
+    Route::get('/laporan/penjualan/cetak', [LaporanController::class, 'cetakPenjualan'])->name('laporan.penjualan.cetak');
+    Route::get('/laporan/persediaan', [LaporanController::class, 'persediaan'])->name('laporan.persediaan');
+    Route::get('/laporan/persediaan/cetak', [LaporanController::class, 'cetakPersediaan'])->name('laporan.persediaan.cetak');
+
     // Khusus Role: Pemilik (RBAC Otorisasi Penuh)
     Route::middleware('role:pemilik')->group(function () {
+        // Laporan Keuangan & Laba Rugi Komprehensif
+        Route::get('/laporan/keuangan', [LaporanController::class, 'keuangan'])->name('laporan.keuangan');
+        Route::get('/laporan/keuangan/cetak', [LaporanController::class, 'cetakKeuangan'])->name('laporan.keuangan.cetak');
+
         // Manajemen Pengguna (CRUD)
         Route::resource('pengguna', UserController::class)->except(['show']);
     });
