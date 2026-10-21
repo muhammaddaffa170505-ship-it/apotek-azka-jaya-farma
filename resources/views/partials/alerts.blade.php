@@ -38,7 +38,7 @@
     </div>
 @endif
 
-@if ($errors->any())
+@if (isset($errors) && $errors->any())
     <div class="alert alert-danger alert-dismissible fade show shadow-sm border-0 mb-4" role="alert" style="background-color: #fee2e2; color: #991b1b; border-left: 4px solid #dc2626 !important;">
         <div class="d-flex align-items-center mb-2">
             <i class="bi bi-x-octagon-fill fs-5 me-2 text-danger"></i>
