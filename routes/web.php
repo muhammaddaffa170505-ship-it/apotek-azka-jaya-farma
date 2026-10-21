@@ -4,6 +4,8 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\KategoriObatController;
 use App\Http\Controllers\ObatController;
+use App\Http\Controllers\PemasokController;
+use App\Http\Controllers\PembelianController;
 use App\Http\Controllers\StokController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
@@ -44,6 +46,15 @@ Route::middleware('auth')->group(function () {
         Route::get('/riwayat', [StokController::class, 'riwayat'])->name('riwayat');
         Route::get('/monitoring-expired', [StokController::class, 'monitoringExpired'])->name('expired');
     });
+
+    // Modul Transaksi Pembelian & Pemasok (PBF)
+    Route::resource('pemasok', PemasokController::class)->except(['create', 'show', 'edit']);
+    Route::get('/pembelian/baru', [PembelianController::class, 'create'])->name('pembelian.create');
+    Route::post('/pembelian', [PembelianController::class, 'store'])->name('pembelian.store');
+    Route::get('/pembelian', [PembelianController::class, 'index'])->name('pembelian.index');
+    Route::get('/pembelian/{pembelian}', [PembelianController::class, 'show'])->name('pembelian.show');
+    Route::post('/pembelian/{pembelian}/pelunasan', [PembelianController::class, 'pelunasan'])->name('pembelian.pelunasan');
+    Route::get('/pembelian/{pembelian}/cetak', [PembelianController::class, 'cetak'])->name('pembelian.cetak');
 
     // Khusus Role: Pemilik (RBAC Otorisasi Penuh)
     Route::middleware('role:pemilik')->group(function () {
