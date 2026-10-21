@@ -1,0 +1,423 @@
+/* ===================================================================
+   SISTEM MANAJEMEN APOTEK AZKA JAYA FARMA - MASTER STYLESHEET
+   Identitas Visual: Hijau Tua Farmasi, Putih Bersih, & Abu-Abu Netral
+   =================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+
+:root {
+    --azka-font: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --azka-primary: #15803d;
+    --azka-primary-hover: #166534;
+    --azka-primary-dark: #0f391b;
+    --azka-primary-light: #e8f5e9;
+    --azka-primary-subtle: #dcfce7;
+    --azka-primary-border: #86efac;
+    
+    --azka-sidebar-bg: #0b2f19;
+    --azka-sidebar-header: #072212;
+    --azka-sidebar-hover: rgba(255, 255, 255, 0.08);
+    --azka-sidebar-active: #15803d;
+    --azka-sidebar-text: #e2e8f0;
+    --azka-sidebar-muted: #86efac;
+    
+    --azka-bg: #f8fafc;
+    --azka-card-bg: #ffffff;
+    --azka-border: #e2e8f0;
+    --azka-border-light: #f1f5f9;
+    --azka-text-main: #0f172a;
+    --azka-text-muted: #64748b;
+    
+    --azka-warning: #f59e0b;
+    --azka-danger: #ef4444;
+    --azka-info: #0284c7;
+    --azka-success: #10b981;
+
+    --sidebar-width: 260px;
+    --navbar-height: 64px;
+}
+
+body {
+    font-family: var(--azka-font);
+    background-color: var(--azka-bg);
+    color: var(--azka-text-main);
+    overflow-x: hidden;
+    margin: 0;
+    padding: 0;
+}
+
+/* ================== SIDEBAR ================== */
+.azka-sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: var(--sidebar-width);
+    background: linear-gradient(180deg, var(--azka-sidebar-bg) 0%, #071f10 100%);
+    color: var(--azka-sidebar-text);
+    z-index: 1040;
+    overflow-y: auto;
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 4px 0 15px rgba(0, 0, 0, 0.07);
+}
+
+.azka-sidebar::-webkit-scrollbar {
+    width: 5px;
+}
+.azka-sidebar::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 10px;
+}
+
+.azka-sidebar-brand {
+    height: var(--navbar-height);
+    background-color: var(--azka-sidebar-header);
+    display: flex;
+    align-items: center;
+    padding: 0 1.25rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.azka-brand-icon {
+    width: 38px;
+    height: 38px;
+    background: linear-gradient(135deg, #10b981, #15803d);
+    color: #ffffff;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    font-weight: 700;
+    box-shadow: 0 4px 10px rgba(16, 185, 129, 0.3);
+    margin-right: 0.75rem;
+    flex-shrink: 0;
+}
+
+.azka-brand-title {
+    font-size: 0.95rem;
+    font-weight: 700;
+    letter-spacing: -0.2px;
+    line-height: 1.2;
+    color: #ffffff;
+}
+
+.azka-brand-subtitle {
+    font-size: 0.72rem;
+    color: var(--azka-sidebar-muted);
+    font-weight: 500;
+    letter-spacing: 0.5px;
+}
+
+.azka-nav-section {
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: rgba(255, 255, 255, 0.4);
+    padding: 1.25rem 1.25rem 0.5rem;
+}
+
+.azka-sidebar .nav-link {
+    color: rgba(255, 255, 255, 0.78);
+    padding: 0.65rem 1.25rem;
+    font-size: 0.88rem;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    border-radius: 0;
+    transition: all 0.2s ease;
+    border-left: 3px solid transparent;
+}
+
+.azka-sidebar .nav-link i {
+    font-size: 1.15rem;
+    margin-right: 0.85rem;
+    width: 22px;
+    text-align: center;
+    color: rgba(255, 255, 255, 0.6);
+    transition: color 0.2s ease;
+}
+
+.azka-sidebar .nav-link:hover {
+    color: #ffffff;
+    background-color: var(--azka-sidebar-hover);
+    border-left-color: rgba(255, 255, 255, 0.3);
+}
+
+.azka-sidebar .nav-link:hover i {
+    color: #34d399;
+}
+
+.azka-sidebar .nav-link.active {
+    color: #ffffff;
+    background: linear-gradient(90deg, rgba(21, 128, 61, 0.4) 0%, rgba(21, 128, 61, 0.05) 100%);
+    border-left-color: #34d399;
+    font-weight: 600;
+}
+
+.azka-sidebar .nav-link.active i {
+    color: #34d399;
+}
+
+.azka-badge-counter {
+    margin-left: auto;
+    font-size: 0.7rem;
+    padding: 0.2rem 0.45rem;
+    border-radius: 9999px;
+    font-weight: 700;
+}
+
+/* ================== MAIN WRAPPER & TOP NAVBAR ================== */
+.azka-main-wrapper {
+    margin-left: var(--sidebar-width);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    transition: margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.azka-navbar {
+    height: var(--navbar-height);
+    background-color: #ffffff;
+    border-bottom: 1px solid var(--azka-border);
+    position: sticky;
+    top: 0;
+    z-index: 1020;
+    padding: 0 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+}
+
+.azka-page-content {
+    flex: 1;
+    padding: 1.75rem;
+}
+
+.azka-footer {
+    background-color: #ffffff;
+    border-top: 1px solid var(--azka-border);
+    padding: 1rem 1.75rem;
+    font-size: 0.82rem;
+    color: var(--azka-text-muted);
+}
+
+/* ================== CARDS & METRICS ================== */
+.card-azka {
+    background-color: var(--azka-card-bg);
+    border: 1px solid var(--azka-border);
+    border-radius: 12px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03), 0 2px 4px rgba(15, 23, 42, 0.02);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    overflow: hidden;
+}
+
+.card-azka:hover {
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.06);
+}
+
+.stat-widget {
+    padding: 1.35rem 1.5rem;
+    position: relative;
+    overflow: hidden;
+}
+
+.stat-widget .stat-icon-wrapper {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.45rem;
+}
+
+.stat-widget .stat-title {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--azka-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 0.35rem;
+}
+
+.stat-widget .stat-value {
+    font-size: 1.65rem;
+    font-weight: 800;
+    line-height: 1.1;
+    color: var(--azka-text-main);
+}
+
+.stat-widget .stat-desc {
+    font-size: 0.78rem;
+    margin-top: 0.4rem;
+    color: var(--azka-text-muted);
+}
+
+/* ================== BUTTONS ================== */
+.btn-azka-primary {
+    background-color: var(--azka-primary);
+    border-color: var(--azka-primary);
+    color: #ffffff;
+    font-weight: 600;
+    padding: 0.55rem 1.15rem;
+    border-radius: 8px;
+    transition: all 0.2s ease;
+}
+
+.btn-azka-primary:hover {
+    background-color: var(--azka-primary-hover);
+    border-color: var(--azka-primary-hover);
+    color: #ffffff;
+    box-shadow: 0 4px 10px rgba(21, 128, 61, 0.25);
+    transform: translateY(-1px);
+}
+
+.btn-azka-outline {
+    background-color: transparent;
+    border: 1px solid var(--azka-primary);
+    color: var(--azka-primary);
+    font-weight: 600;
+    border-radius: 8px;
+    padding: 0.5rem 1rem;
+    transition: all 0.2s ease;
+}
+
+.btn-azka-outline:hover {
+    background-color: var(--azka-primary-light);
+    color: var(--azka-primary-dark);
+}
+
+/* ================== TABLES ================== */
+.table-azka {
+    margin-bottom: 0;
+    font-size: 0.88rem;
+}
+
+.table-azka thead th {
+    background-color: #f8fafc;
+    color: var(--azka-text-muted);
+    font-weight: 700;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 1px solid var(--azka-border);
+    padding: 0.85rem 1rem;
+    white-space: nowrap;
+}
+
+.table-azka tbody td {
+    padding: 0.85rem 1rem;
+    vertical-align: middle;
+    border-bottom: 1px solid var(--azka-border-light);
+}
+
+.table-azka tbody tr:hover td {
+    background-color: #f8fafc;
+}
+
+/* ================== STATUS BADGES ================== */
+.badge-role {
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 0.35rem 0.65rem;
+    border-radius: 6px;
+    letter-spacing: 0.2px;
+}
+
+.badge-role-pemilik {
+    background-color: #fef3c7;
+    color: #92400e;
+    border: 1px solid #fde68a;
+}
+
+.badge-role-kasir {
+    background-color: #e0f2fe;
+    color: #0369a1;
+    border: 1px solid #bae6fd;
+}
+
+.badge-stok-aman {
+    background-color: #dcfce7;
+    color: #166534;
+    font-weight: 600;
+    padding: 0.3rem 0.6rem;
+    border-radius: 6px;
+}
+
+.badge-stok-menipis {
+    background-color: #fef3c7;
+    color: #b45309;
+    font-weight: 600;
+    padding: 0.3rem 0.6rem;
+    border-radius: 6px;
+}
+
+.badge-stok-habis {
+    background-color: #fee2e2;
+    color: #991b1b;
+    font-weight: 600;
+    padding: 0.3rem 0.6rem;
+    border-radius: 6px;
+}
+
+.badge-ed-aman {
+    background-color: #f1f5f9;
+    color: #475569;
+    font-weight: 600;
+    padding: 0.3rem 0.6rem;
+    border-radius: 6px;
+}
+
+.badge-ed-warning {
+    background-color: #ffedd5;
+    color: #c2410c;
+    font-weight: 700;
+    padding: 0.3rem 0.6rem;
+    border-radius: 6px;
+}
+
+.badge-ed-danger {
+    background-color: #fee2e2;
+    color: #b91c1c;
+    font-weight: 700;
+    padding: 0.3rem 0.6rem;
+    border-radius: 6px;
+}
+
+/* ================== SIDEBAR OVERLAY & RESPONSIVENESS ================== */
+.sidebar-overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(15, 23, 42, 0.5);
+    backdrop-filter: blur(2px);
+    z-index: 1030;
+}
+
+@media (max-width: 991.98px) {
+    .azka-sidebar {
+        transform: translateX(-100%);
+    }
+    
+    .azka-sidebar.show {
+        transform: translateX(0);
+    }
+    
+    .azka-main-wrapper {
+        margin-left: 0;
+    }
+    
+    .sidebar-overlay.show {
+        display: block;
+    }
+    
+    .azka-page-content {
+        padding: 1.15rem;
+    }
+}
