@@ -30,7 +30,7 @@
                 <div class="d-flex align-items-center justify-content-between">
                     <div>
                         <div class="stat-title">Total Jenis Obat</div>
-                        <div class="stat-value text-dark">{{ \App\Models\Obat::count() }}</div>
+                        <div class="stat-value text-dark">{{ $totalObat }}</div>
                         <div class="stat-desc text-muted">Katalog obat terdaftar</div>
                     </div>
                     <div class="stat-icon-wrapper bg-success-subtle text-success">
@@ -46,9 +46,7 @@
                 <div class="d-flex align-items-center justify-content-between">
                     <div>
                         <div class="stat-title">Stok Menipis</div>
-                        <div class="stat-value text-warning">
-                            {{ \App\Models\Obat::whereColumn('total_stok', '<=', 'stok_minimum')->count() }}
-                        </div>
+                        <div class="stat-value text-warning">{{ $totalStokMenipis }}</div>
                         <div class="stat-desc text-warning fw-semibold">Di bawah batas minimum</div>
                     </div>
                     <div class="stat-icon-wrapper bg-warning-subtle text-warning">
@@ -64,9 +62,7 @@
                 <div class="d-flex align-items-center justify-content-between">
                     <div>
                         <div class="stat-title">Mendekati ED (≤90 Hari)</div>
-                        <div class="stat-value text-danger">
-                            {{ \App\Models\BatchObat::where('tanggal_kedaluwarsa', '<=', now()->addDays(90))->where('stok', '>', 0)->count() }}
-                        </div>
+                        <div class="stat-value text-danger">{{ $totalMendekatiEd }}</div>
                         <div class="stat-desc text-danger fw-semibold">Perlu prioritas FEFO</div>
                     </div>
                     <div class="stat-icon-wrapper bg-danger-subtle text-danger">
@@ -82,7 +78,7 @@
                 <div class="d-flex align-items-center justify-content-between">
                     <div>
                         <div class="stat-title">Distributor Pemasok</div>
-                        <div class="stat-value text-primary">{{ \App\Models\Pemasok::where('is_active', true)->count() }}</div>
+                        <div class="stat-value text-primary">{{ $totalPemasok }}</div>
                         <div class="stat-desc text-muted">Mitra aktif terdaftar</div>
                     </div>
                     <div class="stat-icon-wrapper bg-primary-subtle text-primary">
@@ -116,14 +112,6 @@
                             </tr>
                         </thead>
                         <tbody>
-                            @php
-                                $batchesPerhatian = \App\Models\BatchObat::with('obat')
-                                    ->where('tanggal_kedaluwarsa', '<=', now()->addDays(90))
-                                    ->where('stok', '>', 0)
-                                    ->orderBy('tanggal_kedaluwarsa', 'asc')
-                                    ->take(5)
-                                    ->get();
-                            @endphp
                             @forelse($batchesPerhatian as $b)
                                 <tr>
                                     <td class="fw-semibold text-dark">{{ $b->obat->nama_obat ?? '-' }}</td>
@@ -174,12 +162,6 @@
                             </tr>
                         </thead>
                         <tbody>
-                            @php
-                                $obatMenipis = \App\Models\Obat::whereColumn('total_stok', '<=', 'stok_minimum')
-                                    ->orderBy('total_stok', 'asc')
-                                    ->take(5)
-                                    ->get();
-                            @endphp
                             @forelse($obatMenipis as $om)
                                 <tr>
                                     <td class="fw-semibold text-dark">{{ $om->nama_obat }}</td>
