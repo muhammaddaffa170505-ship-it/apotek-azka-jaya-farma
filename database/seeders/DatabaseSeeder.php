@@ -4,10 +4,15 @@ namespace Database\Seeders;
 
 use App\Models\ActivityLog;
 use App\Models\BatchObat;
+use App\Models\DetailPembelian;
+use App\Models\DetailPenjualan;
 use App\Models\KategoriObat;
 use App\Models\MutasiStok;
 use App\Models\Obat;
 use App\Models\Pemasok;
+use App\Models\Pembelian;
+use App\Models\Penjualan;
+use App\Models\TransaksiKeuangan;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Database\Seeder;
@@ -228,7 +233,139 @@ class DatabaseSeeder extends Seeder
             }
         }
 
-        // 5. Activity Log Inisialisasi
+        // 5. Transaksi Pembelian Contoh
+        $pemasokKF = Pemasok::where('kode_pemasok', 'SPL-001')->first();
+        $obatPct = Obat::where('kode_obat', 'OBT-0001')->first();
+        $batchPctBaru = BatchObat::create([
+            'obat_id' => $obatPct->id,
+            'nomor_batch' => 'BATCH-PCT-2026-03',
+            'tanggal_kedaluwarsa' => Carbon::now()->addMonths(20)->toDateString(),
+            'stok' => 20,
+            'harga_beli' => 8000,
+        ]);
+        $obatPct->increment('total_stok', 20);
+
+        $pembelian = Pembelian::create([
+            'nomor_faktur' => 'FAK-202610-001',
+            'pemasok_id' => $pemasokKF->id,
+            'user_id' => $pemilik->id,
+            'tanggal_pembelian' => Carbon::now()->subDays(2)->toDateString(),
+            'total_biaya' => 160000,
+            'status_pembayaran' => 'lunas',
+            'metode_pembayaran' => 'transfer',
+            'catatan' => 'Restok Paracetamol pengadaan rutin mingguan',
+        ]);
+
+        DetailPembelian::create([
+            'pembelian_id' => $pembelian->id,
+            'obat_id' => $obatPct->id,
+            'batch_obat_id' => $batchPctBaru->id,
+            'nomor_batch' => $batchPctBaru->nomor_batch,
+            'tanggal_kedaluwarsa' => $batchPctBaru->tanggal_kedaluwarsa,
+            'jumlah' => 20,
+            'harga_beli_satuan' => 8000,
+            'subtotal' => 160000,
+        ]);
+
+        TransaksiKeuangan::create([
+            'kode_transaksi' => 'KAS-OUT-' . date('Ymd') . '-0001',
+            'user_id' => $pemilik->id,
+            'jenis' => 'pengeluaran',
+            'kategori' => 'Pembelian Obat',
+            'nominal' => 160000,
+            'tanggal' => Carbon::now()->subDays(2)->toDateString(),
+            'metode_pembayaran' => 'transfer',
+            'referensi_tipe' => 'pembelian',
+            'referensi_id' => $pembelian->id,
+            'keterangan' => 'Pembayaran lunas faktur ' . $pembelian->nomor_faktur . ' ke ' . $pemasokKF->nama_pemasok,
+        ]);
+
+        MutasiStok::create([
+            'obat_id' => $obatPct->id,
+            'batch_obat_id' => $batchPctBaru->id,
+            'user_id' => $pemilik->id,
+            'jenis_mutasi' => 'masuk',
+            'jumlah' => 20,
+            'stok_sebelum' => 0,
+            'stok_sesudah' => 20,
+            'referensi_tipe' => 'pembelian',
+            'referensi_id' => $pembelian->id,
+            'keterangan' => 'Penerimaan faktur ' . $pembelian->nomor_faktur,
+        ]);
+
+        // 6. Transaksi Penjualan POS Contoh
+        $batchPctFefo = BatchObat::where('obat_id', $obatPct->id)->orderBy('tanggal_kedaluwarsa')->first();
+        $batchPctFefo->decrement('stok', 2);
+        $obatPct->decrement('total_stok', 2);
+
+        $penjualan = Penjualan::create([
+            'nomor_invoice' => 'INV-' . date('Ymd') . '-0001',
+            'user_id' => $kasir->id,
+            'tanggal_penjualan' => Carbon::now()->subHours(3),
+            'nama_pelanggan' => 'Bpk. Rahmat Santoso',
+            'total_harga' => 24000,
+            'diskon' => 0,
+            'total_bayar' => 24000,
+            'jumlah_diterima' => 50000,
+            'kembalian' => 26000,
+            'metode_pembayaran' => 'tunai',
+            'status' => 'selesai',
+            'catatan' => 'Pelanggan umum resep mandiri',
+        ]);
+
+        DetailPenjualan::create([
+            'penjualan_id' => $penjualan->id,
+            'obat_id' => $obatPct->id,
+            'batch_obat_id' => $batchPctFefo->id,
+            'nomor_batch' => $batchPctFefo->nomor_batch,
+            'tanggal_kedaluwarsa' => $batchPctFefo->tanggal_kedaluwarsa,
+            'jumlah' => 2,
+            'harga_satuan' => 12000,
+            'harga_beli_satuan' => $batchPctFefo->harga_beli,
+            'subtotal' => 24000,
+        ]);
+
+        TransaksiKeuangan::create([
+            'kode_transaksi' => 'KAS-IN-' . date('Ymd') . '-0001',
+            'user_id' => $kasir->id,
+            'jenis' => 'pemasukan',
+            'kategori' => 'Penjualan Obat',
+            'nominal' => 24000,
+            'tanggal' => Carbon::today()->toDateString(),
+            'metode_pembayaran' => 'tunai',
+            'referensi_tipe' => 'penjualan',
+            'referensi_id' => $penjualan->id,
+            'keterangan' => 'Penerimaan transaksi kasir invoice ' . $penjualan->nomor_invoice,
+        ]);
+
+        MutasiStok::create([
+            'obat_id' => $obatPct->id,
+            'batch_obat_id' => $batchPctFefo->id,
+            'user_id' => $kasir->id,
+            'jenis_mutasi' => 'keluar',
+            'jumlah' => 2,
+            'stok_sebelum' => $batchPctFefo->stok + 2,
+            'stok_sesudah' => $batchPctFefo->stok,
+            'referensi_tipe' => 'penjualan',
+            'referensi_id' => $penjualan->id,
+            'keterangan' => 'Penjualan kasir invoice ' . $penjualan->nomor_invoice,
+        ]);
+
+        // 7. Transaksi Keuangan Beban Operasional Manual
+        TransaksiKeuangan::create([
+            'kode_transaksi' => 'KAS-OUT-' . date('Ymd') . '-0002',
+            'user_id' => $pemilik->id,
+            'jenis' => 'pengeluaran',
+            'kategori' => 'Beban Listrik & Air',
+            'nominal' => 250000,
+            'tanggal' => Carbon::today()->subDays(1)->toDateString(),
+            'metode_pembayaran' => 'transfer',
+            'referensi_tipe' => 'manual',
+            'referensi_id' => null,
+            'keterangan' => 'Pembayaran tagihan listrik PLN dan air PDAM apotek',
+        ]);
+
+        // 8. Activity Log Inisialisasi
         ActivityLog::create([
             'user_id' => $pemilik->id,
             'aktivitas' => 'Inisialisasi Sistem',

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AktivitasController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\KategoriObatController;
@@ -30,7 +31,7 @@ Route::middleware('guest')->group(function () {
 });
 
 // Rute Terproteksi Autentikasi (Pemilik & Admin/Kasir)
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'role'])->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
     // Dashboard Utama
@@ -87,5 +88,8 @@ Route::middleware('auth')->group(function () {
 
         // Manajemen Pengguna (CRUD)
         Route::resource('pengguna', UserController::class)->except(['show']);
+
+        // Riwayat Aktivitas & Audit Trail Keamanan
+        Route::get('/aktivitas', [AktivitasController::class, 'index'])->name('aktivitas.index');
     });
 });
