@@ -3,9 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\BatchObat;
-use App\Models\KategoriObat;
 use App\Models\Obat;
-use App\Models\TransaksiKeuangan;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -17,7 +15,6 @@ class SystemQATest extends TestCase
 
     protected User $pemilik;
     protected User $kasir;
-    protected KategoriObat $kategori;
 
     protected function setUp(): void
     {
@@ -31,11 +28,6 @@ class SystemQATest extends TestCase
         $this->kasir = User::factory()->create([
             'role' => 'kasir',
             'is_active' => true,
-        ]);
-
-        $this->kategori = KategoriObat::create([
-            'nama_kategori' => 'Analgesik QA',
-            'deskripsi' => 'Kategori untuk testing QA',
         ]);
     }
 
@@ -56,10 +48,9 @@ class SystemQATest extends TestCase
     {
         $obat = Obat::create([
             'kode_obat' => 'OBT-QA-01',
-            'kategori_id' => $this->kategori->id,
             'nama_obat' => 'Paracetamol QA',
             'satuan' => 'Strip',
-            'golongan_obat' => 'Bebas',
+            'golongan_obat' => 'Obat Bebas (Lingkaran Hijau)',
             'harga_beli' => 5000,
             'harga_jual' => 8000,
             'stok_minimum' => 5,
@@ -94,45 +85,59 @@ class SystemQATest extends TestCase
             'items' => [
                 [
                     'obat_id' => $obat->id,
-                    'batch_obat_id' => 'auto',
                     'jumlah' => 8,
-                    'harga_satuan' => 8000,
                 ]
             ]
         ]);
 
         $response->assertRedirect();
-        
-        // Assert batch 1 is completely exhausted to 0
+
         $this->assertDatabaseHas('batch_obat', [
             'id' => $batch1->id,
             'stok' => 0,
         ]);
 
-        // Assert batch 2 has 7 remaining (10 - 3)
         $this->assertDatabaseHas('batch_obat', [
             'id' => $batch2->id,
             'stok' => 7,
         ]);
 
-        // Assert total_stok obat is 7 (15 - 8)
         $this->assertDatabaseHas('obat', [
             'id' => $obat->id,
             'total_stok' => 7,
         ]);
 
-        // Assert 2 detail_penjualan rows were created (1 per batch)
         $this->assertDatabaseCount('detail_penjualan', 2);
     }
 
-    public function test_dashboard_metrics_render_properly(): void
+    public function test_dashboard_metrics_and_role_visibility_render_properly(): void
     {
-        $response = $this->actingAs($this->pemilik)->get('/dashboard');
-        $response->assertStatus(200);
-        $response->assertSee('Apotek Azka Jaya Farma', false);
-        $response->assertSee('Total Jenis Obat');
-        $response->assertSee('Stok Menipis');
-        $response->assertSee('Mendekati ED (≤90 Hari)');
-        $response->assertSee('Distributor Pemasok');
+        $pemilikRes = $this->actingAs($this->pemilik)->get('/dashboard');
+        $pemilikRes->assertStatus(200);
+        $pemilikRes->assertSee('Jumlah Jenis Obat');
+        $pemilikRes->assertSee('Total Persediaan Obat');
+        $pemilikRes->assertSee('Stok Menipis');
+        $pemilikRes->assertSee('Mendekati ED');
+        $pemilikRes->assertSee('Ringkasan Penerimaan Obat');
+        $pemilikRes->assertSee('Ringkasan Penjualan');
+        $pemilikRes->assertSee('Ringkasan Keuangan');
+
+        $kasirRes = $this->actingAs($this->kasir)->get('/dashboard');
+        $kasirRes->assertStatus(200);
+        $kasirRes->assertSee('Ringkasan Penerimaan Obat');
+        $kasirRes->assertSee('Ringkasan Penjualan');
+        $kasirRes->assertDontSee('Ringkasan Keuangan');
+
+        // Verifikasi banner Selamat Datang tidak memuat tombol Buka Kasir & Terima Obat, namun tetap memuat nama, deskripsi, dan tanggal
+        $html = $pemilikRes->getContent();
+        $bannerStart = strpos($html, 'azka-banner-clean');
+        $this->assertNotFalse($bannerStart);
+        $bannerEnd = strpos($html, '<!-- 2. KARTU STATISTIK', $bannerStart);
+        $bannerHtml = substr($html, $bannerStart, $bannerEnd - $bannerStart);
+
+        $this->assertStringContainsString('Selamat Datang, ' . $this->pemilik->name, $bannerHtml);
+        $this->assertStringContainsString('azka-banner-date-badge', $bannerHtml);
+        $this->assertStringNotContainsString('Buka Kasir', $bannerHtml);
+        $this->assertStringNotContainsString('Terima Obat', $bannerHtml);
     }
 }

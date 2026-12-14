@@ -1,171 +1,337 @@
 /* ===================================================================
-   SISTEM MANAJEMEN APOTEK AZKA JAYA FARMA - MASTER STYLESHEET
-   Identitas Visual: Hijau Tua Farmasi, Putih Bersih, & Abu-Abu Netral
+   SISTEM MANAJEMEN APOTEK AZKA JAYA FARMA — CLEAN ENTERPRISE UI
+   Pendekatan: Clean Enterprise UI – Balanced
+   Identitas Warna:
+   - Mint / Tosca Identitas : #D8F7EC / #E8F8F1 / #B8EEDB
+   - Emerald / Teal Aksen   : #07866F (Hover: #055C4D)
+   - Dasar & Permukaan      : #F6F9F8 (Canvas), #FFFFFF (Card & Navbar)
+   - Netral / Abu-abu       : #1E293B / #475569 / #64748B / #E2E8F0
    =================================================================== */
 
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
 :root {
-    --azka-font: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-    --azka-primary: #15803d;
-    --azka-primary-hover: #166534;
-    --azka-primary-dark: #0f391b;
-    --azka-primary-light: #e8f5e9;
-    --azka-primary-subtle: #dcfce7;
-    --azka-primary-border: #86efac;
-    
-    --azka-sidebar-bg: #0b2f19;
-    --azka-sidebar-header: #072212;
-    --azka-sidebar-hover: rgba(255, 255, 255, 0.08);
-    --azka-sidebar-active: #15803d;
-    --azka-sidebar-text: #e2e8f0;
-    --azka-sidebar-muted: #86efac;
-    
-    --azka-bg: #f8fafc;
-    --azka-card-bg: #ffffff;
-    --azka-border: #e2e8f0;
-    --azka-border-light: #f1f5f9;
-    --azka-text-main: #0f172a;
-    --azka-text-muted: #64748b;
-    
-    --azka-warning: #f59e0b;
-    --azka-danger: #ef4444;
-    --azka-info: #0284c7;
-    --azka-success: #10b981;
+    --azka-font: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 
-    --sidebar-width: 260px;
+    /* Identitas Warna Mint / Tosca & Emerald */
+    --mint-sidebar-bg: #DDF7EE;
+    --mint-sidebar-active: #BEEFDF;
+    --mint-sidebar-hover: rgba(190, 239, 223, 0.55);
+    --mint-soft: #EBF9F4;
+    --mint-medium: #A8E6CF;
+    --mint-border: #C5EBDD;
+    --teal-primary: #07866F;
+    --teal-dark: #055C4D;
+    --teal-light: #E6F5F2;
+    --teal-ring: rgba(7, 134, 111, 0.16);
+
+    /* Teks Sidebar */
+    --sidebar-text-main: #12453B;
+    --sidebar-text-sec: #4B7268;
+
+    /* Permukaan & Tipografi */
+    --pure-white: #FFFFFF;
+    --content-bg: #F6F9F8;
+    --surface-subtle: #F8FAFC;
+    --card-bg: #FFFFFF;
+    --text-heading: #0F172A;
+    --text-body: #334155;
+    --text-muted: #64748B;
+    --border-color: #E2E8F0;
+    --border-input: #CBD5E1;
+    --border-light: #F1F5F9;
+
+    /* Warna Status Konsisten */
+    --success-bg: #E8F8F1;
+    --success-text: #07866F;
+    --success-border: #C5EBDD;
+
+    --warning-bg: #FEF3C7;
+    --warning-text: #B45309;
+    --warning-border: #FDE68A;
+
+    --danger-bg: #FEE2E2;
+    --danger-text: #DC2626;
+    --danger-border: #FECACA;
+
+    --info-bg: #E0F2FE;
+    --info-text: #0369A1;
+    --info-border: #BAE6FD;
+
+    --neutral-bg: #F1F5F9;
+    --neutral-text: #475569;
+    --neutral-border: #E2E8F0;
+
+    /* Radius & Elevasi Terukur */
+    --radius-sm: 6px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+    --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
+    --shadow-md: 0 6px 16px -4px rgba(15, 23, 42, 0.08), 0 2px 6px -2px rgba(15, 23, 42, 0.04);
+
+    /* Dimensi Layout */
+    --sidebar-width: 256px;
+    --sidebar-collapsed-width: 74px;
     --navbar-height: 64px;
 }
 
-body {
-    font-family: var(--azka-font);
-    background-color: var(--azka-bg);
-    color: var(--azka-text-main);
-    overflow-x: hidden;
-    margin: 0;
-    padding: 0;
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
 }
 
-/* ================== SIDEBAR ================== */
+html,
+body {
+    font-family: var(--azka-font);
+    background-color: var(--content-bg);
+    color: var(--text-body);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    margin: 0;
+    padding: 0;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+.tabular-nums {
+    font-variant-numeric: tabular-nums;
+}
+
+/* Override Bootstrap focus & primary accent harmony */
+a {
+    color: var(--teal-primary);
+}
+
+a:hover {
+    color: var(--teal-dark);
+}
+
+.text-azka {
+    color: var(--teal-primary) !important;
+}
+
+.bg-azka-soft {
+    background-color: var(--mint-soft) !important;
+}
+
+/* ================== SIDEBAR HIJAU MINT ================== */
 .azka-sidebar {
     position: fixed;
     top: 0;
     left: 0;
     bottom: 0;
     width: var(--sidebar-width);
-    background: linear-gradient(180deg, var(--azka-sidebar-bg) 0%, #071f10 100%);
-    color: var(--azka-sidebar-text);
+    background-color: var(--mint-sidebar-bg);
+    border-right: 1px solid rgba(7, 134, 111, 0.14);
+    color: var(--sidebar-text-main);
     z-index: 1040;
-    overflow-y: auto;
-    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    box-shadow: 4px 0 15px rgba(0, 0, 0, 0.07);
-}
-
-.azka-sidebar::-webkit-scrollbar {
-    width: 5px;
-}
-.azka-sidebar::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.15);
-    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    transition: width 0.22s cubic-bezier(0.4, 0, 0.2, 1), transform 0.24s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .azka-sidebar-brand {
     height: var(--navbar-height);
-    background-color: var(--azka-sidebar-header);
+    background-color: var(--mint-sidebar-bg);
     display: flex;
     align-items: center;
-    padding: 0 1.25rem;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-.azka-brand-icon {
-    width: 38px;
-    height: 38px;
-    background: linear-gradient(135deg, #10b981, #15803d);
-    color: #ffffff;
-    border-radius: 10px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.25rem;
-    font-weight: 700;
-    box-shadow: 0 4px 10px rgba(16, 185, 129, 0.3);
-    margin-right: 0.75rem;
+    justify-content: space-between;
+    padding: 0 1rem 0 1.15rem;
+    border-bottom: 1px solid rgba(7, 134, 111, 0.12);
     flex-shrink: 0;
 }
 
+.azka-brand-link {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    text-decoration: none;
+    color: inherit;
+    min-width: 0;
+}
+
+.azka-brand-icon {
+    width: 36px;
+    height: 36px;
+    background: var(--pure-white);
+    color: var(--teal-primary);
+    border: 1px solid var(--mint-border);
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+    box-shadow: var(--shadow-xs);
+}
+
+.azka-brand-text {
+    min-width: 0;
+    transition: opacity 0.15s ease;
+}
+
 .azka-brand-title {
-    font-size: 0.95rem;
-    font-weight: 700;
-    letter-spacing: -0.2px;
-    line-height: 1.2;
-    color: #ffffff;
+    font-size: 0.92rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    color: var(--sidebar-text-main);
+    white-space: nowrap;
 }
 
 .azka-brand-subtitle {
-    font-size: 0.72rem;
-    color: var(--azka-sidebar-muted);
-    font-weight: 500;
-    letter-spacing: 0.5px;
+    font-size: 0.68rem;
+    color: var(--sidebar-text-sec);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.azka-sidebar-scroll {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 0.5rem 0 1rem;
+}
+
+.azka-sidebar-scroll::-webkit-scrollbar {
+    width: 4px;
+}
+
+.azka-sidebar-scroll::-webkit-scrollbar-thumb {
+    background: rgba(7, 134, 111, 0.18);
+    border-radius: 10px;
 }
 
 .azka-nav-section {
-    font-size: 0.68rem;
+    font-size: 0.66rem;
     text-transform: uppercase;
     font-weight: 700;
-    letter-spacing: 1px;
-    color: rgba(255, 255, 255, 0.4);
-    padding: 1.25rem 1.25rem 0.5rem;
+    letter-spacing: 0.07em;
+    color: var(--sidebar-text-sec);
+    padding: 0.9rem 1.15rem 0.35rem;
+    white-space: nowrap;
+    overflow: hidden;
 }
 
 .azka-sidebar .nav-link {
-    color: rgba(255, 255, 255, 0.78);
-    padding: 0.65rem 1.25rem;
-    font-size: 0.88rem;
+    color: var(--sidebar-text-main);
+    padding: 0.54rem 0.85rem;
+    margin: 0.12rem 0.65rem;
+    font-size: 0.84rem;
     font-weight: 500;
     display: flex;
     align-items: center;
-    border-radius: 0;
-    transition: all 0.2s ease;
+    gap: 0.72rem;
+    border-radius: var(--radius-md);
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
     border-left: 3px solid transparent;
+    white-space: nowrap;
+    position: relative;
 }
 
 .azka-sidebar .nav-link i {
-    font-size: 1.15rem;
-    margin-right: 0.85rem;
-    width: 22px;
-    text-align: center;
-    color: rgba(255, 255, 255, 0.6);
-    transition: color 0.2s ease;
+    font-size: 1.08rem;
+    width: 20px;
+    height: 20px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--sidebar-text-sec);
+    flex-shrink: 0;
+    transition: color 0.15s ease;
+}
+
+.azka-sidebar .nav-link span {
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .azka-sidebar .nav-link:hover {
-    color: #ffffff;
-    background-color: var(--azka-sidebar-hover);
-    border-left-color: rgba(255, 255, 255, 0.3);
+    color: var(--sidebar-text-main);
+    background-color: var(--mint-sidebar-hover);
 }
 
 .azka-sidebar .nav-link:hover i {
-    color: #34d399;
+    color: var(--teal-primary);
 }
 
 .azka-sidebar .nav-link.active {
-    color: #ffffff;
-    background: linear-gradient(90deg, rgba(21, 128, 61, 0.4) 0%, rgba(21, 128, 61, 0.05) 100%);
-    border-left-color: #34d399;
-    font-weight: 600;
+    color: var(--teal-dark);
+    background-color: var(--mint-sidebar-active);
+    border-left-color: var(--teal-primary);
+    font-weight: 700;
 }
 
 .azka-sidebar .nav-link.active i {
-    color: #34d399;
+    color: var(--teal-primary);
 }
 
-.azka-badge-counter {
-    margin-left: auto;
-    font-size: 0.7rem;
-    padding: 0.2rem 0.45rem;
-    border-radius: 9999px;
-    font-weight: 700;
+.azka-sidebar-footer {
+    padding: 0.75rem 1rem;
+    border-top: 1px solid rgba(7, 134, 111, 0.12);
+    background: rgba(255, 255, 255, 0.35);
+    flex-shrink: 0;
+}
+
+.azka-sidebar-role-pill {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 0.76rem;
+    color: var(--sidebar-text-main);
+}
+
+.azka-sidebar-role-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: var(--teal-primary);
+    flex-shrink: 0;
+}
+
+/* Desktop Sidebar Collapsed State */
+@media (min-width: 992px) {
+    body.sidebar-collapsed .azka-sidebar {
+        width: var(--sidebar-collapsed-width);
+    }
+
+    body.sidebar-collapsed .azka-main-wrapper {
+        margin-left: var(--sidebar-collapsed-width);
+    }
+
+    body.sidebar-collapsed .azka-sidebar-brand {
+        justify-content: center;
+        padding: 0;
+    }
+
+    body.sidebar-collapsed .azka-brand-text,
+    body.sidebar-collapsed .azka-nav-section,
+    body.sidebar-collapsed .azka-sidebar .nav-link span,
+    body.sidebar-collapsed .azka-sidebar-footer-text {
+        display: none;
+    }
+
+    body.sidebar-collapsed .azka-sidebar .nav-link {
+        justify-content: center;
+        padding: 0.65rem 0;
+        margin: 0.18rem 0.65rem;
+        border-left-width: 0;
+    }
+
+    body.sidebar-collapsed .azka-sidebar .nav-link.active {
+        box-shadow: inset 3px 0 0 var(--teal-primary);
+    }
+
+    body.sidebar-collapsed .azka-sidebar-footer {
+        display: flex;
+        justify-content: center;
+        padding: 0.75rem 0.5rem;
+    }
 }
 
 /* ================== MAIN WRAPPER & TOP NAVBAR ================== */
@@ -174,13 +340,14 @@ body {
     min-height: 100vh;
     display: flex;
     flex-direction: column;
-    transition: margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    background-color: var(--content-bg);
+    transition: margin-left 0.22s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .azka-navbar {
     height: var(--navbar-height);
-    background-color: #ffffff;
-    border-bottom: 1px solid var(--azka-border);
+    background-color: var(--pure-white);
+    border-bottom: 1px solid var(--border-color);
     position: sticky;
     top: 0;
     z-index: 1020;
@@ -188,214 +355,979 @@ body {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+    gap: 1rem;
 }
 
-.azka-page-content {
-    flex: 1;
-    padding: 1.75rem;
+.azka-nav-toggle-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-color);
+    background-color: var(--pure-white);
+    color: var(--text-body);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    cursor: pointer;
+    flex-shrink: 0;
 }
 
-.azka-footer {
-    background-color: #ffffff;
-    border-top: 1px solid var(--azka-border);
-    padding: 1rem 1.75rem;
-    font-size: 0.82rem;
-    color: var(--azka-text-muted);
+.azka-nav-toggle-btn:hover {
+    background-color: var(--mint-soft);
+    border-color: var(--mint-border);
+    color: var(--teal-primary);
 }
 
-/* ================== CARDS & METRICS ================== */
-.card-azka {
-    background-color: var(--azka-card-bg);
-    border: 1px solid var(--azka-border);
-    border-radius: 12px;
-    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03), 0 2px 4px rgba(15, 23, 42, 0.02);
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
-    overflow: hidden;
+.azka-page-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--text-heading);
+    margin: 0;
+    line-height: 1.25;
+    letter-spacing: -0.015em;
 }
 
-.card-azka:hover {
-    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.06);
+.azka-page-sub {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    margin: 0;
+    line-height: 1.3;
 }
 
-.stat-widget {
-    padding: 1.35rem 1.5rem;
-    position: relative;
-    overflow: hidden;
+.azka-nav-icon-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-color);
+    background-color: var(--pure-white);
+    color: var(--text-muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    flex-shrink: 0;
+    transition: all 0.15s ease;
 }
 
-.stat-widget .stat-icon-wrapper {
-    width: 48px;
-    height: 48px;
-    border-radius: 12px;
+.azka-nav-icon-btn:hover {
+    background-color: var(--mint-soft);
+    border-color: var(--mint-border);
+    color: var(--teal-primary);
+}
+
+.azka-user-btn {
+    min-height: 38px;
+    background-color: var(--pure-white);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 0.25rem 0.65rem 0.25rem 0.35rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.azka-user-btn:hover,
+.azka-user-btn[aria-expanded="true"] {
+    background-color: var(--surface-subtle);
+    border-color: var(--border-input);
+}
+
+.azka-avatar-circle {
+    width: 30px;
+    height: 30px;
+    border-radius: var(--radius-sm);
+    background-color: var(--mint-soft);
+    color: var(--teal-primary);
+    border: 1px solid var(--mint-border);
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.45rem;
+    font-weight: 700;
+    font-size: 0.78rem;
+    flex-shrink: 0;
+}
+
+.azka-dropdown-menu {
+    min-width: 230px;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border-color);
+    box-shadow: var(--shadow-md);
+    padding: 0.4rem;
+}
+
+.azka-dropdown-menu .dropdown-item {
+    border-radius: var(--radius-sm);
+    font-size: 0.84rem;
+    padding: 0.5rem 0.75rem;
+}
+
+/* ================== PAGE CONTENT & HEADER ================== */
+.azka-page-content {
+    flex: 1;
+    padding: 1.5rem 1.75rem 2rem;
+    width: 100%;
+    max-width: 1520px;
+    margin: 0 auto;
+}
+
+.azka-page-header {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    margin-bottom: 1.35rem;
+}
+
+@media (min-width: 768px) {
+    .azka-page-header {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+    }
+}
+
+.azka-page-header-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--text-heading);
+    margin: 0 0 0.2rem;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+}
+
+.azka-page-header-desc {
+    font-size: 0.84rem;
+    color: var(--text-muted);
+    margin: 0;
+    line-height: 1.45;
+}
+
+.azka-page-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    flex-shrink: 0;
+}
+
+.azka-footer {
+    background-color: var(--pure-white);
+    border-top: 1px solid var(--border-color);
+    padding: 0.85rem 1.75rem;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+}
+
+/* ================== WELCOME BANNER (CLEAN ENTERPRISE) ================== */
+.azka-banner-clean {
+    background-color: var(--pure-white);
+    border: 1px solid var(--border-color);
+    border-left: 4px solid var(--teal-primary);
+    border-radius: var(--radius-lg);
+    padding: 1.25rem 1.5rem;
+    color: var(--text-heading);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem;
+    box-shadow: var(--shadow-xs);
+}
+
+.azka-banner-text-box {
+    flex: 1;
+    min-width: 0;
+}
+
+.azka-banner-title {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--text-heading);
+    margin: 0 0 0.25rem;
+    letter-spacing: -0.015em;
+    line-height: 1.3;
+}
+
+.azka-banner-desc {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin: 0;
+    line-height: 1.5;
+}
+
+.azka-banner-side-box {
+    flex-shrink: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+.azka-banner-date-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    background: var(--mint-soft);
+    border: 1px solid var(--mint-border);
+    padding: 0.45rem 0.85rem;
+    border-radius: var(--radius-md);
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--teal-dark);
+    white-space: nowrap;
+}
+
+.azka-banner-date-badge i {
+    color: var(--teal-primary);
+    font-size: 0.95rem;
+}
+
+/* ================== CARDS & KPI WIDGETS ================== */
+.card-azka,
+.azka-card {
+    background-color: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-xs);
+    overflow: hidden;
+}
+
+.azka-card-header,
+.azka-panel-header {
+    min-height: 54px;
+    padding: 0.85rem 1.25rem;
+    border-bottom: 1px solid var(--border-color);
+    background-color: var(--pure-white);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.azka-panel-header-title {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    min-width: 0;
+}
+
+.azka-panel-header-title h6 {
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: var(--text-heading);
+    margin: 0;
+    letter-spacing: -0.01em;
+}
+
+/* KPI Stat Widget — mendukung format langsung maupun nested */
+.stat-widget {
+    padding: 1.15rem 1.25rem;
+    background: var(--pure-white);
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.stat-widget > .d-flex.align-items-center.justify-content-between {
+    width: 100%;
+    align-items: flex-start !important;
+    gap: 1rem;
 }
 
 .stat-widget .stat-title {
-    font-size: 0.82rem;
-    font-weight: 600;
-    color: var(--azka-text-muted);
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--text-muted);
     text-transform: uppercase;
-    letter-spacing: 0.5px;
+    letter-spacing: 0.05em;
     margin-bottom: 0.35rem;
 }
 
 .stat-widget .stat-value {
-    font-size: 1.65rem;
+    font-size: 1.6rem;
     font-weight: 800;
-    line-height: 1.1;
-    color: var(--azka-text-main);
+    line-height: 1.15;
+    color: var(--text-heading);
+    margin-bottom: 0.25rem;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+}
+
+.stat-widget .stat-value.stat-value-money {
+    font-size: 1.25rem;
 }
 
 .stat-widget .stat-desc {
-    font-size: 0.78rem;
-    margin-top: 0.4rem;
-    color: var(--azka-text-muted);
+    font-size: 0.76rem;
+    color: var(--text-muted);
+    line-height: 1.35;
 }
 
-/* ================== BUTTONS ================== */
-.btn-azka-primary {
-    background-color: var(--azka-primary);
-    border-color: var(--azka-primary);
-    color: #ffffff;
+.stat-icon-box,
+.stat-icon-wrapper {
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.15rem;
+    flex-shrink: 0;
+}
+
+.stat-icon-box.stat-mint,
+.stat-icon-wrapper.stat-mint {
+    background-color: var(--mint-soft);
+    color: var(--teal-primary);
+    border: 1px solid var(--mint-border);
+}
+
+.stat-icon-box.stat-warning,
+.stat-icon-wrapper.stat-warning {
+    background-color: var(--warning-bg);
+    color: var(--warning-text);
+    border: 1px solid var(--warning-border);
+}
+
+.stat-icon-box.stat-danger,
+.stat-icon-wrapper.stat-danger {
+    background-color: var(--danger-bg);
+    color: var(--danger-text);
+    border: 1px solid var(--danger-border);
+}
+
+.stat-icon-box.stat-info,
+.stat-icon-wrapper.stat-info {
+    background-color: var(--info-bg);
+    color: var(--info-text);
+    border: 1px solid var(--info-border);
+}
+
+.stat-icon-box.stat-neutral,
+.stat-icon-wrapper.stat-neutral {
+    background-color: var(--neutral-bg);
+    color: var(--neutral-text);
+    border: 1px solid var(--neutral-border);
+}
+
+.azka-kpi-accent-danger {
+    border-left: 3px solid var(--danger-text) !important;
+}
+
+.azka-kpi-accent-warning {
+    border-left: 3px solid #D97706 !important;
+}
+
+.azka-kpi-accent-success {
+    border-left: 3px solid var(--teal-primary) !important;
+}
+
+/* Progress / Health Strip di Dashboard */
+.azka-progress-thin {
+    height: 6px;
+    border-radius: 999px;
+    background-color: var(--border-light);
+    overflow: hidden;
+}
+
+.azka-progress-thin .progress-bar-emerald {
+    background-color: var(--teal-primary);
+}
+
+.azka-progress-thin .progress-bar-danger {
+    background-color: var(--danger-text);
+}
+
+/* ================== FILTER BAR & FORM INPUTS ================== */
+.azka-filter-card {
+    background-color: var(--pure-white);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: 1rem 1.15rem;
+    margin-bottom: 1.25rem;
+    box-shadow: var(--shadow-xs);
+}
+
+.form-label {
+    font-size: 0.8rem;
     font-weight: 600;
-    padding: 0.55rem 1.15rem;
-    border-radius: 8px;
-    transition: all 0.2s ease;
+    color: var(--text-body);
+    margin-bottom: 0.35rem;
 }
 
-.btn-azka-primary:hover {
-    background-color: var(--azka-primary-hover);
-    border-color: var(--azka-primary-hover);
-    color: #ffffff;
-    box-shadow: 0 4px 10px rgba(21, 128, 61, 0.25);
-    transform: translateY(-1px);
+.form-control,
+.form-select {
+    font-size: 0.86rem;
+    color: var(--text-heading);
+    border-color: var(--border-input);
+    border-radius: var(--radius-md);
+    padding: 0.48rem 0.78rem;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
-.btn-azka-outline {
-    background-color: transparent;
-    border: 1px solid var(--azka-primary);
-    color: var(--azka-primary);
-    font-weight: 600;
-    border-radius: 8px;
-    padding: 0.5rem 1rem;
-    transition: all 0.2s ease;
+.form-control-sm,
+.form-select-sm {
+    font-size: 0.82rem;
+    padding: 0.36rem 0.65rem;
+    border-radius: var(--radius-sm);
 }
 
-.btn-azka-outline:hover {
-    background-color: var(--azka-primary-light);
-    color: var(--azka-primary-dark);
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--teal-primary);
+    box-shadow: 0 0 0 3px var(--teal-ring);
 }
 
-/* ================== TABLES ================== */
+.input-group-text {
+    background-color: var(--surface-subtle);
+    border-color: var(--border-input);
+    color: var(--text-muted);
+    font-size: 0.85rem;
+}
+
+.form-check-input:checked {
+    background-color: var(--teal-primary);
+    border-color: var(--teal-primary);
+}
+
+.form-check-input:focus {
+    border-color: var(--teal-primary);
+    box-shadow: 0 0 0 3px var(--teal-ring);
+}
+
+/* ================== TABEL & EMPTY STATE ================== */
 .table-azka {
     margin-bottom: 0;
-    font-size: 0.88rem;
+    font-size: 0.85rem;
+    width: 100%;
 }
 
 .table-azka thead th {
-    background-color: #f8fafc;
-    color: var(--azka-text-muted);
+    background-color: var(--surface-subtle);
+    color: var(--text-muted);
     font-weight: 700;
-    font-size: 0.78rem;
+    font-size: 0.72rem;
     text-transform: uppercase;
-    letter-spacing: 0.5px;
-    border-bottom: 1px solid var(--azka-border);
-    padding: 0.85rem 1rem;
+    letter-spacing: 0.05em;
+    border-top: none;
+    border-bottom: 1px solid var(--border-color);
+    padding: 0.78rem 1.1rem;
     white-space: nowrap;
 }
 
 .table-azka tbody td {
-    padding: 0.85rem 1rem;
+    padding: 0.82rem 1.1rem;
     vertical-align: middle;
-    border-bottom: 1px solid var(--azka-border-light);
+    border-bottom: 1px solid var(--border-light);
+    color: var(--text-body);
+}
+
+.table-azka tbody tr:last-child td {
+    border-bottom: none;
 }
 
 .table-azka tbody tr:hover td {
-    background-color: #f8fafc;
+    background-color: #F9FCFB;
 }
 
-/* ================== STATUS BADGES ================== */
-.badge-role {
-    font-size: 0.75rem;
-    font-weight: 700;
-    padding: 0.35rem 0.65rem;
-    border-radius: 6px;
-    letter-spacing: 0.2px;
+.table-azka tfoot td,
+.table-azka tfoot th {
+    background-color: var(--surface-subtle);
+    border-top: 1px solid var(--border-color);
+    border-bottom: none;
+    padding: 0.85rem 1.1rem;
+}
+
+.azka-empty-state {
+    text-align: center;
+    padding: 2.75rem 1.25rem;
+    color: var(--text-muted);
+}
+
+.azka-empty-state-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: var(--radius-lg);
+    background-color: var(--surface-subtle);
+    border: 1px solid var(--border-color);
+    color: var(--text-muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.35rem;
+    margin-bottom: 0.75rem;
+}
+
+.azka-empty-state-title {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text-heading);
+    margin-bottom: 0.2rem;
+}
+
+.azka-empty-state-desc {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    margin: 0;
+}
+
+.azka-pagination-bar {
+    padding: 0.85rem 1.25rem;
+    border-top: 1px solid var(--border-color);
+    background-color: var(--pure-white);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.azka-pagination-bar .pagination {
+    margin-bottom: 0;
+    gap: 0.2rem;
+}
+
+.azka-pagination-bar .page-link {
+    border-radius: var(--radius-sm);
+    font-size: 0.82rem;
+    color: var(--text-body);
+    border-color: var(--border-color);
+    padding: 0.35rem 0.68rem;
+}
+
+.azka-pagination-bar .page-link:hover {
+    background-color: var(--mint-soft);
+    border-color: var(--mint-border);
+    color: var(--teal-primary);
+}
+
+.azka-pagination-bar .page-item.active .page-link {
+    background-color: var(--teal-primary);
+    border-color: var(--teal-primary);
+    color: var(--pure-white);
+}
+
+/* ================== TOMBOL TERSTANDAR ================== */
+.btn-azka-primary {
+    background-color: var(--teal-primary);
+    border: 1px solid var(--teal-primary);
+    color: var(--pure-white);
+    font-weight: 600;
+    padding: 0.48rem 1rem;
+    border-radius: var(--radius-md);
+    font-size: 0.84rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.btn-azka-primary:hover,
+.btn-azka-primary:focus {
+    background-color: var(--teal-dark);
+    border-color: var(--teal-dark);
+    color: var(--pure-white);
+    box-shadow: 0 2px 6px rgba(7, 134, 111, 0.2);
+}
+
+.btn-azka-primary:disabled {
+    background-color: #94A3B8;
+    border-color: #94A3B8;
+    opacity: 0.7;
+}
+
+.btn-azka-secondary {
+    background-color: var(--pure-white);
+    border: 1px solid var(--border-input);
+    color: var(--text-heading);
+    font-weight: 600;
+    padding: 0.48rem 1rem;
+    border-radius: var(--radius-md);
+    font-size: 0.84rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    transition: all 0.15s ease;
+}
+
+.btn-azka-secondary:hover {
+    background-color: var(--surface-subtle);
+    border-color: #94A3B8;
+    color: var(--text-heading);
+}
+
+.btn-azka-outline {
+    background-color: transparent;
+    border: 1px solid var(--teal-primary);
+    color: var(--teal-primary);
+    font-weight: 600;
+    border-radius: var(--radius-md);
+    padding: 0.36rem 0.82rem;
+    font-size: 0.8rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+}
+
+.btn-azka-outline:hover {
+    background-color: var(--mint-soft);
+    color: var(--teal-dark);
+    border-color: var(--teal-dark);
+}
+
+.btn-azka-danger {
+    background-color: var(--danger-text);
+    border: 1px solid var(--danger-text);
+    color: var(--pure-white);
+    font-weight: 600;
+    padding: 0.48rem 1rem;
+    border-radius: var(--radius-md);
+    font-size: 0.84rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    transition: all 0.15s ease;
+}
+
+.btn-azka-danger:hover {
+    background-color: #B91C1C;
+    border-color: #B91C1C;
+    color: var(--pure-white);
+}
+
+.btn-azka-icon {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-color);
+    background-color: var(--pure-white);
+    color: var(--text-body);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.88rem;
+    transition: all 0.15s ease;
+}
+
+.btn-azka-icon:hover {
+    background-color: var(--surface-subtle);
+    border-color: var(--border-input);
+}
+
+.btn-azka-icon.icon-view:hover {
+    color: var(--info-text);
+    background-color: var(--info-bg);
+    border-color: var(--info-border);
+}
+
+.btn-azka-icon.icon-edit:hover {
+    color: var(--teal-primary);
+    background-color: var(--mint-soft);
+    border-color: var(--mint-border);
+}
+
+.btn-azka-icon.icon-delete:hover {
+    color: var(--danger-text);
+    background-color: var(--danger-bg);
+    border-color: var(--danger-border);
+}
+
+.btn-azka-primary.btn-sm,
+.btn-azka-secondary.btn-sm,
+.btn-azka-danger.btn-sm {
+    padding: 0.36rem 0.78rem;
+    font-size: 0.8rem;
+    border-radius: var(--radius-sm);
+}
+
+/* ================== BADGES & STATUS ================== */
+.azka-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-weight: 600;
+    font-size: 0.74rem;
+    padding: 0.24rem 0.58rem;
+    border-radius: var(--radius-sm);
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+.azka-badge-success {
+    background-color: var(--success-bg);
+    color: var(--success-text);
+    border: 1px solid var(--success-border);
+}
+
+.azka-badge-warning {
+    background-color: var(--warning-bg);
+    color: var(--warning-text);
+    border: 1px solid var(--warning-border);
+}
+
+.azka-badge-danger {
+    background-color: var(--danger-bg);
+    color: var(--danger-text);
+    border: 1px solid var(--danger-border);
+}
+
+.azka-badge-info {
+    background-color: var(--info-bg);
+    color: var(--info-text);
+    border: 1px solid var(--info-border);
+}
+
+.azka-badge-neutral {
+    background-color: var(--neutral-bg);
+    color: var(--neutral-text);
+    border: 1px solid var(--neutral-border);
 }
 
 .badge-role-pemilik {
-    background-color: #fef3c7;
-    color: #92400e;
-    border: 1px solid #fde68a;
+    background-color: var(--warning-bg);
+    color: #92400E;
+    border: 1px solid var(--warning-border);
+    font-weight: 600;
 }
 
 .badge-role-kasir {
-    background-color: #e0f2fe;
-    color: #0369a1;
-    border: 1px solid #bae6fd;
+    background-color: var(--info-bg);
+    color: var(--info-text);
+    border: 1px solid var(--info-border);
+    font-weight: 600;
 }
 
 .badge-stok-aman {
-    background-color: #dcfce7;
-    color: #166534;
+    background-color: var(--success-bg);
+    color: var(--success-text);
+    border: 1px solid var(--success-border);
     font-weight: 600;
-    padding: 0.3rem 0.6rem;
-    border-radius: 6px;
+    padding: 0.24rem 0.58rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.74rem;
 }
 
 .badge-stok-menipis {
-    background-color: #fef3c7;
-    color: #b45309;
+    background-color: var(--warning-bg);
+    color: var(--warning-text);
+    border: 1px solid var(--warning-border);
     font-weight: 600;
-    padding: 0.3rem 0.6rem;
-    border-radius: 6px;
+    padding: 0.24rem 0.58rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.74rem;
 }
 
 .badge-stok-habis {
-    background-color: #fee2e2;
-    color: #991b1b;
+    background-color: var(--danger-bg);
+    color: var(--danger-text);
+    border: 1px solid var(--danger-border);
     font-weight: 600;
-    padding: 0.3rem 0.6rem;
-    border-radius: 6px;
+    padding: 0.24rem 0.58rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.74rem;
 }
 
 .badge-ed-aman {
-    background-color: #f1f5f9;
-    color: #475569;
+    background-color: var(--neutral-bg);
+    color: var(--neutral-text);
+    border: 1px solid var(--neutral-border);
     font-weight: 600;
-    padding: 0.3rem 0.6rem;
-    border-radius: 6px;
+    padding: 0.24rem 0.58rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.74rem;
 }
 
 .badge-ed-warning {
-    background-color: #ffedd5;
-    color: #c2410c;
+    background-color: var(--warning-bg);
+    color: var(--warning-text);
+    border: 1px solid var(--warning-border);
     font-weight: 700;
-    padding: 0.3rem 0.6rem;
-    border-radius: 6px;
+    padding: 0.24rem 0.58rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.74rem;
 }
 
 .badge-ed-danger {
-    background-color: #fee2e2;
-    color: #b91c1c;
+    background-color: var(--danger-bg);
+    color: var(--danger-text);
+    border: 1px solid var(--danger-border);
     font-weight: 700;
-    padding: 0.3rem 0.6rem;
-    border-radius: 6px;
+    padding: 0.24rem 0.58rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.74rem;
 }
 
-/* ================== SIDEBAR OVERLAY & RESPONSIVENESS ================== */
+.azka-code-pill {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--text-heading);
+    background-color: var(--surface-subtle);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    padding: 0.14rem 0.42rem;
+    display: inline-block;
+}
+
+/* ================== TABS TERSTANDAR ================== */
+.azka-nav-pills {
+    background-color: var(--pure-white);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: 0.35rem;
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    box-shadow: var(--shadow-xs);
+}
+
+.azka-nav-pills .nav-link {
+    color: var(--text-muted);
+    font-weight: 600;
+    font-size: 0.84rem;
+    padding: 0.48rem 0.95rem;
+    border-radius: var(--radius-md);
+    border: 1px solid transparent;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    transition: all 0.15s ease;
+}
+
+.azka-nav-pills .nav-link:hover {
+    color: var(--text-heading);
+    background-color: var(--surface-subtle);
+}
+
+.azka-nav-pills .nav-link.active {
+    background-color: var(--teal-primary);
+    color: var(--pure-white);
+}
+
+.azka-nav-pills .nav-link.active .badge {
+    background-color: rgba(255, 255, 255, 0.22) !important;
+    color: var(--pure-white) !important;
+}
+
+/* ================== ALERTS & MODALS ================== */
+.azka-alert {
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-color);
+    border-left-width: 4px;
+    padding: 0.85rem 1.1rem;
+    font-size: 0.85rem;
+    box-shadow: var(--shadow-xs);
+}
+
+.azka-alert-success {
+    background-color: var(--success-bg);
+    border-color: var(--success-border);
+    border-left-color: var(--teal-primary);
+    color: var(--sidebar-text-main);
+}
+
+.azka-alert-danger {
+    background-color: var(--danger-bg);
+    border-color: var(--danger-border);
+    border-left-color: var(--danger-text);
+    color: #991B1B;
+}
+
+.azka-alert-warning {
+    background-color: var(--warning-bg);
+    border-color: var(--warning-border);
+    border-left-color: #D97706;
+    color: #92400E;
+}
+
+.azka-alert-info {
+    background-color: var(--info-bg);
+    border-color: var(--info-border);
+    border-left-color: var(--info-text);
+    color: #075985;
+}
+
+.azka-alert-neutral {
+    background-color: var(--pure-white);
+    border-color: var(--border-color);
+    border-left-color: var(--teal-primary);
+    color: var(--text-body);
+}
+
+.modal-content {
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    overflow: hidden;
+}
+
+.modal-header {
+    background-color: var(--surface-subtle);
+    border-bottom: 1px solid var(--border-color);
+    padding: 1rem 1.25rem;
+}
+
+.modal-title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text-heading);
+}
+
+.modal-body {
+    padding: 1.25rem;
+}
+
+.modal-footer {
+    background-color: var(--surface-subtle);
+    border-top: 1px solid var(--border-color);
+    padding: 0.85rem 1.25rem;
+}
+
+/* ================== POS / KASIR KHUSUS ================== */
+.azka-pos-card {
+    background-color: var(--pure-white);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 0.75rem;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.azka-pos-card:hover {
+    border-color: var(--teal-primary);
+    box-shadow: var(--shadow-sm);
+}
+
+.azka-pos-grid {
+    max-height: 580px;
+    overflow-y: auto;
+    padding-right: 0.25rem;
+}
+
+.azka-pos-grid::-webkit-scrollbar,
+.azka-pos-cart-scroll::-webkit-scrollbar {
+    width: 5px;
+}
+
+.azka-pos-grid::-webkit-scrollbar-thumb,
+.azka-pos-cart-scroll::-webkit-scrollbar-thumb {
+    background: #CBD5E1;
+    border-radius: 10px;
+}
+
+/* ================== RESPONSIVE BREAKPOINTS ================== */
 .sidebar-overlay {
     display: none;
     position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background-color: rgba(15, 23, 42, 0.5);
+    inset: 0;
+    background-color: rgba(15, 23, 42, 0.35);
     backdrop-filter: blur(2px);
     z-index: 1030;
 }
@@ -404,20 +1336,61 @@ body {
     .azka-sidebar {
         transform: translateX(-100%);
     }
-    
+
     .azka-sidebar.show {
         transform: translateX(0);
     }
-    
+
     .azka-main-wrapper {
         margin-left: 0;
     }
-    
+
     .sidebar-overlay.show {
         display: block;
     }
-    
+
+    .azka-navbar {
+        padding: 0 1rem;
+    }
+
     .azka-page-content {
-        padding: 1.15rem;
+        padding: 1.15rem 1rem 1.75rem;
+    }
+
+    .azka-footer {
+        padding: 0.85rem 1rem;
+    }
+
+    .azka-banner-clean {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.9rem;
+        padding: 1.1rem 1.15rem;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .azka-page-title {
+        font-size: 0.96rem;
+    }
+
+    .stat-widget {
+        padding: 1rem;
+    }
+
+    .stat-widget .stat-value {
+        font-size: 1.4rem;
+    }
+
+    .azka-nav-pills {
+        display: flex;
+        width: 100%;
+    }
+
+    .azka-nav-pills .nav-link {
+        flex: 1 1 auto;
+        justify-content: center;
+        font-size: 0.8rem;
+        padding: 0.45rem 0.7rem;
     }
 }

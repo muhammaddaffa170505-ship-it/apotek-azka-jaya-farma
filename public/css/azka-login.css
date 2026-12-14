@@ -1,0 +1,1143 @@
+/* ===================================================================
+   APOTEK AZKA JAYA FARMA - SPLIT SCREEN LOGIN THEME
+   Palet Warna:
+   - Hijau mint: #A8E6CF
+   - Hijau mint sedang: #69C9A5
+   - Hijau teal: #07866F
+   - Hijau gelap: #075E54
+   - Putih: #FFFFFF
+   - Abu-abu teks: #64748B
+   =================================================================== */
+
+:root {
+    --mint-soft: #A8E6CF;
+    --mint-medium: #69C9A5;
+    --teal-primary: #07866F;
+    --emerald-dark: #075E54;
+    --emerald-deep: #053D37;
+    --pure-white: #FFFFFF;
+    --text-slate: #64748B;
+    --text-heading: #0F172A;
+    --text-label: #1E293B;
+    --border-subtle: #E2E8F0;
+    --input-focus-ring: rgba(7, 134, 111, 0.18);
+    --font-main: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html, body {
+    min-height: 100%;
+    height: auto;
+    margin: 0;
+    padding: 0;
+    font-family: var(--font-main);
+    background-color: var(--pure-white);
+    color: var(--text-heading);
+    -webkit-font-smoothing: antialiased;
+    scroll-behavior: smooth;
+}
+
+/* ================== SPLIT SCREEN CONTAINER ================== */
+.azka-split-screen {
+    display: flex;
+    min-height: 100vh;
+    width: 100%;
+    overflow-x: hidden;
+}
+
+/* ================== LEFT PANEL: BRANDING (54%) ================== */
+.azka-panel-left {
+    width: 54%;
+    min-height: 100vh;
+    background: linear-gradient(145deg, #075E54 0%, #07866F 48%, #0A987E 78%, #69C9A5 100%);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 2.5rem 0;
+    overflow: hidden;
+    color: var(--pure-white);
+}
+
+/* Background Soft Geometrics */
+.azka-geom-circle-1 {
+    position: absolute;
+    width: 540px;
+    height: 540px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    top: -140px;
+    right: -140px;
+    pointer-events: none;
+}
+
+.azka-geom-circle-2 {
+    position: absolute;
+    width: 380px;
+    height: 380px;
+    border-radius: 50%;
+    border: 1px solid rgba(168, 230, 207, 0.14);
+    bottom: -80px;
+    left: -80px;
+    pointer-events: none;
+}
+
+.azka-geom-glow {
+    position: absolute;
+    width: 440px;
+    height: 440px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(168, 230, 207, 0.22) 0%, transparent 70%);
+    top: 25%;
+    left: 20%;
+    filter: blur(70px);
+    pointer-events: none;
+}
+
+/* Brand Header in Left Panel */
+.azka-left-top {
+    position: absolute;
+    top: clamp(2.25rem, 3.8vh, 3rem);
+    left: clamp(2.5rem, 3.5vw, 3.5rem);
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    max-width: 460px;
+}
+
+.azka-brand-badge {
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.16);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+    color: var(--pure-white);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.azka-brand-title-left {
+    font-size: 1.45rem;
+    font-weight: 800;
+    color: var(--pure-white);
+    letter-spacing: -0.02em;
+    margin: 0;
+}
+
+/* Left Center Content */
+.azka-left-middle {
+    position: relative;
+    z-index: 2;
+    margin: auto 0;
+    padding: 1.5rem 0 1rem;
+    width: 100%;
+    max-width: 100%;
+}
+
+.azka-illustration-box {
+    margin-bottom: clamp(1.25rem, 2.5vh, 1.85rem);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+}
+
+.azka-medicine-illustration {
+    width: 100%;
+    max-width: 310px;
+    height: auto;
+    margin: 0 auto;
+    display: block;
+    filter: drop-shadow(0 14px 28px rgba(4, 56, 50, 0.35));
+}
+
+/* Kolom Teks & Fitur (Sejajar Garis Awal) */
+.azka-left-content-column {
+    margin-left: clamp(140px, 12vw, 185px);
+    max-width: 450px;
+    width: calc(100% - clamp(140px, 12vw, 185px) - 2.5rem);
+    text-align: left;
+}
+
+.azka-system-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.775rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--mint-soft);
+    margin-bottom: 0.75rem;
+    text-align: left;
+}
+
+.azka-system-tag::before {
+    content: '';
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: var(--mint-soft);
+    box-shadow: 0 0 8px var(--mint-soft);
+}
+
+.azka-left-headline {
+    font-size: 2.15rem;
+    font-weight: 800;
+    line-height: 1.25;
+    color: var(--pure-white);
+    margin: 0 0 0.85rem;
+    letter-spacing: -0.025em;
+    text-align: left;
+}
+
+.azka-left-desc {
+    font-size: 0.975rem;
+    line-height: 1.6;
+    color: rgba(255, 255, 255, 0.9);
+    margin: 0;
+    font-weight: 400;
+    text-align: left;
+}
+
+/* Left Bottom Metadata (Mengikuti Garis Awal Blok Teks) */
+.azka-left-bottom {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    margin-top: clamp(1.25rem, 2.5vh, 1.75rem);
+    padding-top: clamp(1rem, 2vh, 1.25rem);
+    border-top: 1px solid rgba(255, 255, 255, 0.18);
+    font-size: 0.825rem;
+    color: rgba(255, 255, 255, 0.85);
+    width: 100%;
+}
+
+.azka-feature-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    white-space: nowrap;
+}
+
+.azka-feature-pill i {
+    color: var(--mint-soft);
+    font-size: 0.95rem;
+}
+
+/* ================== RIGHT PANEL: FORM (46%) ================== */
+.azka-panel-right {
+    width: 46%;
+    min-height: 100vh;
+    background-color: var(--pure-white);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 3rem 3.5rem;
+    position: relative;
+}
+
+.azka-form-wrapper {
+    width: 100%;
+    max-width: 460px;
+}
+
+/* Form Heading */
+.azka-welcome-eyebrow {
+    font-size: 0.775rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--teal-primary);
+    margin-bottom: 0.5rem;
+    display: block;
+}
+
+.azka-form-heading {
+    font-size: 1.85rem;
+    font-weight: 800;
+    color: var(--text-heading);
+    margin: 0 0 0.5rem;
+    letter-spacing: -0.025em;
+    line-height: 1.25;
+}
+
+.azka-form-subheading {
+    font-size: 0.925rem;
+    color: var(--text-slate);
+    margin: 0 0 1.85rem;
+    line-height: 1.5;
+}
+
+/* Form Groups & Inputs */
+.azka-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.azka-field-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+}
+
+.azka-form-label {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--text-label);
+    margin: 0;
+}
+
+.azka-input-box {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    background-color: var(--pure-white);
+    border: 1.5px solid var(--border-subtle);
+    border-radius: 10px;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.azka-input-box:focus-within {
+    border-color: var(--teal-primary);
+    box-shadow: 0 0 0 3.5px var(--input-focus-ring);
+}
+
+.azka-input-box.is-invalid {
+    border-color: #EF4444;
+}
+
+.azka-input-box.is-invalid:focus-within {
+    box-shadow: 0 0 0 3.5px rgba(239, 68, 68, 0.15);
+}
+
+.azka-input-prefix {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-left: 1rem;
+    padding-right: 0.25rem;
+    color: #94A3B8;
+    font-size: 1.15rem;
+    pointer-events: none;
+}
+
+.azka-form-input {
+    width: 100%;
+    border: none;
+    outline: none;
+    background: transparent;
+    padding: 0.8rem 0.85rem 0.8rem 0.5rem;
+    font-size: 0.935rem;
+    color: var(--text-heading);
+    font-family: inherit;
+}
+
+.azka-form-input::placeholder {
+    color: #94A3B8;
+    font-size: 0.9rem;
+}
+
+.azka-pwd-toggle {
+    background: transparent;
+    border: none;
+    outline: none;
+    padding: 0 1rem;
+    color: #94A3B8;
+    font-size: 1.15rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: color 0.15s ease;
+}
+
+.azka-pwd-toggle:hover {
+    color: var(--teal-primary);
+}
+
+.azka-error-text {
+    font-size: 0.825rem;
+    color: #DC2626;
+    margin-top: 0.25rem;
+    display: flex;
+    align-items: center;
+}
+
+/* Options Row: Ingat Saya & Lupa Kata Sandi */
+.azka-options-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.875rem;
+    margin-top: -0.15rem;
+}
+
+.azka-check-container {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    cursor: pointer;
+    color: var(--text-label);
+    user-select: none;
+    margin: 0;
+}
+
+.azka-check-input {
+    width: 17px;
+    height: 17px;
+    accent-color: var(--teal-primary);
+    cursor: pointer;
+    border-radius: 4px;
+}
+
+.azka-forgot-anchor {
+    color: var(--teal-primary);
+    text-decoration: none;
+    font-weight: 600;
+    transition: color 0.15s ease;
+}
+
+.azka-forgot-anchor:hover {
+    color: var(--emerald-dark);
+    text-decoration: underline;
+}
+
+/* Submit Button */
+.azka-btn-submit {
+    width: 100%;
+    background-color: var(--teal-primary);
+    color: var(--pure-white);
+    border: none;
+    border-radius: 10px;
+    padding: 0.85rem 1.25rem;
+    font-size: 1rem;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    transition: all 0.2s ease;
+    box-shadow: 0 4px 14px rgba(7, 134, 111, 0.22);
+    margin-top: 0.35rem;
+}
+
+.azka-btn-submit:hover {
+    background-color: var(--emerald-dark);
+    box-shadow: 0 6px 18px rgba(7, 94, 84, 0.28);
+    transform: translateY(-1px);
+}
+
+.azka-btn-submit:active {
+    transform: translateY(0);
+}
+
+.azka-btn-submit:disabled {
+    opacity: 0.75;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* Security Protection Notice Under Button */
+.azka-security-footnote {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    font-size: 0.825rem;
+    color: var(--text-slate);
+    text-align: center;
+    margin-top: 0.65rem;
+}
+
+.azka-security-footnote i {
+    color: var(--teal-primary);
+    font-size: 0.95rem;
+}
+
+/* Bottom Copyright inside Login Panel */
+.azka-copyright-row {
+    margin-top: 2rem;
+    text-align: center;
+    font-size: 0.8rem;
+    color: #94A3B8;
+}
+
+.azka-scroll-about-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-top: 0.6rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--teal-primary);
+    text-decoration: none;
+    transition: color 0.15s ease;
+}
+
+.azka-scroll-about-link:hover {
+    color: var(--emerald-dark);
+    text-decoration: underline;
+}
+
+/* ================== ABOUT / TENTANG KAMI SECTION ================== */
+.azka-about-section {
+    position: relative;
+    overflow: hidden;
+    background:
+        radial-gradient(circle at 8% 12%, rgba(168, 230, 207, 0.24) 0%, transparent 42%),
+        radial-gradient(circle at 92% 85%, rgba(7, 134, 111, 0.08) 0%, transparent 45%),
+        linear-gradient(180deg, #F3FBF8 0%, #FFFFFF 55%, #F8FCFA 100%);
+    border-top: 1px solid #D8EFE6;
+    padding: 4.25rem 1.5rem 3.75rem;
+}
+
+/* Dekorasi Medis Halus di Latar Belakang */
+.azka-about-decor {
+    position: absolute;
+    pointer-events: none;
+    color: var(--teal-primary);
+    opacity: 0.045;
+    z-index: 0;
+}
+
+.azka-about-decor-left {
+    top: 2.5rem;
+    left: 3%;
+    font-size: 7.5rem;
+    transform: rotate(-12deg);
+}
+
+.azka-about-decor-right {
+    bottom: 2rem;
+    right: 3%;
+    font-size: 8.5rem;
+    transform: rotate(10deg);
+}
+
+.azka-about-container {
+    position: relative;
+    z-index: 1;
+    max-width: 1180px;
+    margin: 0 auto;
+}
+
+/* Reveal Animation (Ringan & Aman) */
+.azka-reveal {
+    opacity: 1;
+    transform: translateY(0);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+.azka-reveal.is-waiting {
+    opacity: 0;
+    transform: translateY(18px);
+}
+
+.azka-reveal.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .azka-reveal,
+    .azka-reveal.is-waiting {
+        opacity: 1;
+        transform: none;
+        transition: none;
+    }
+}
+
+.azka-about-header {
+    text-align: center;
+    max-width: 720px;
+    margin: 0 auto 2.75rem;
+}
+
+.azka-about-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background-color: #E8F8F1;
+    color: var(--teal-primary);
+    border: 1px solid #C2ECDC;
+    padding: 0.4rem 1rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+    box-shadow: 0 2px 8px rgba(7, 134, 111, 0.06);
+}
+
+.azka-about-title {
+    font-size: clamp(1.7rem, 2.8vw, 2.3rem);
+    font-weight: 800;
+    color: var(--text-heading);
+    letter-spacing: -0.03em;
+    line-height: 1.22;
+    margin: 0;
+}
+
+.azka-about-accent-bar {
+    width: 68px;
+    height: 4px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--emerald-dark) 0%, var(--teal-primary) 55%, var(--mint-medium) 100%);
+    margin: 1rem auto 1.15rem;
+}
+
+.azka-about-desc {
+    font-size: 0.99rem;
+    line-height: 1.75;
+    color: #475569;
+    margin: 0 auto;
+    max-width: 660px;
+}
+
+.azka-about-grid {
+    display: grid;
+    grid-template-columns: 0.95fr 1.25fr;
+    gap: 1.85rem;
+    align-items: stretch;
+}
+
+.azka-about-card {
+    background-color: var(--pure-white);
+    border: 1px solid #DCEEE7;
+    border-radius: 20px;
+    padding: 1.85rem;
+    box-shadow: 0 10px 30px rgba(7, 94, 84, 0.05);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+    transition: box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.azka-about-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3.5px;
+    background: linear-gradient(90deg, var(--teal-primary) 0%, var(--mint-medium) 100%);
+    opacity: 0.85;
+}
+
+.azka-about-card:hover {
+    border-color: #BBE7D6;
+    box-shadow: 0 14px 36px rgba(7, 94, 84, 0.08);
+}
+
+.azka-about-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+    padding-bottom: 0.9rem;
+    border-bottom: 1px solid #EDF6F2;
+}
+
+.azka-about-card-title {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: var(--text-heading);
+    margin: 0;
+}
+
+.azka-about-card-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.725rem;
+    font-weight: 600;
+    color: var(--teal-primary);
+    background-color: #F0FAF6;
+    border: 1px solid #CBEFE1;
+    padding: 0.25rem 0.65rem;
+    border-radius: 999px;
+    white-space: nowrap;
+}
+
+.azka-about-card-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    background: linear-gradient(135deg, #E8F8F1 0%, #D4F3E6 100%);
+    color: var(--teal-primary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.05rem;
+    flex-shrink: 0;
+}
+
+.azka-app-info-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    flex: 1;
+    justify-content: space-between;
+}
+
+.azka-app-info-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.9rem;
+    background-color: var(--pure-white);
+    border: 1px solid #E5F0EB;
+    border-radius: 14px;
+    padding: 0.95rem 1.05rem;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.025);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.azka-app-info-item:hover {
+    transform: translateY(-2px);
+    border-color: #9EE0C6;
+    background-color: #FAFEFC;
+    box-shadow: 0 8px 20px rgba(7, 134, 111, 0.08);
+}
+
+.azka-info-item-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background-color: #E8F8F1;
+    color: var(--teal-primary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.05rem;
+    flex-shrink: 0;
+    margin-top: 0.1rem;
+    transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.azka-app-info-item:hover .azka-info-item-icon {
+    background-color: var(--teal-primary);
+    color: var(--pure-white);
+    transform: scale(1.04);
+}
+
+.azka-info-item-body {
+    flex: 1;
+    min-width: 0;
+}
+
+.azka-app-info-label {
+    font-size: 0.725rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--teal-primary);
+    margin-bottom: 0.22rem;
+}
+
+.azka-app-info-value {
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: var(--text-heading);
+    line-height: 1.5;
+}
+
+/* Tim Pengembang & Area Foto Utama */
+.azka-team-card {
+    justify-content: space-between;
+}
+
+.azka-team-showcase {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    justify-content: center;
+}
+
+.azka-team-photo-frame {
+    border-radius: 16px;
+    overflow: hidden;
+    background-color: #F4FBF8;
+    border: 1.5px solid #CBEBE0;
+    box-shadow: 0 12px 28px rgba(7, 94, 84, 0.10);
+    aspect-ratio: 16 / 9;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+}
+
+.azka-team-photo-frame .carousel,
+.azka-team-photo-frame .carousel-inner,
+.azka-team-photo-frame .carousel-item {
+    width: 100%;
+    height: 100%;
+}
+
+.azka-team-photo {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    display: block;
+    transition: transform 0.5s ease;
+}
+
+.azka-team-photo-frame:hover .azka-team-photo {
+    transform: scale(1.015);
+}
+
+.azka-team-photo-frame .carousel-control-prev,
+.azka-team-photo-frame .carousel-control-next {
+    width: 44px;
+    opacity: 0.85;
+    transition: opacity 0.2s ease;
+}
+
+.azka-team-photo-frame .carousel-control-prev:hover,
+.azka-team-photo-frame .carousel-control-next:hover {
+    opacity: 1;
+}
+
+.azka-team-photo-frame .carousel-control-prev-icon,
+.azka-team-photo-frame .carousel-control-next-icon {
+    background-color: rgba(7, 94, 84, 0.65);
+    border-radius: 50%;
+    padding: 0.9rem;
+    background-size: 55% 55%;
+    backdrop-filter: blur(4px);
+}
+
+.azka-team-caption-box {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    background-color: #F4FBF8;
+    border: 1px solid #DCEDE6;
+    border-radius: 12px;
+    padding: 0.75rem 1rem;
+    margin-top: 1rem;
+}
+
+.azka-team-caption-box i {
+    color: var(--teal-primary);
+    font-size: 0.95rem;
+    flex-shrink: 0;
+}
+
+.azka-team-caption {
+    text-align: center;
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: #334155;
+    margin: 0;
+    line-height: 1.45;
+}
+
+.azka-team-placeholder {
+    text-align: center;
+    padding: 2rem 1.5rem;
+    color: #476A61;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at top right, rgba(168, 230, 207, 0.25), transparent 60%), #F7FCF9;
+}
+
+.azka-team-placeholder-icon {
+    width: 64px;
+    height: 64px;
+    border-radius: 18px;
+    background-color: #FFFFFF;
+    border: 1px solid #C8EEDF;
+    color: var(--teal-primary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.75rem;
+    margin-bottom: 0.9rem;
+    box-shadow: 0 4px 14px rgba(7, 134, 111, 0.08);
+}
+
+.azka-team-placeholder-title {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--text-heading);
+    margin-bottom: 0.25rem;
+}
+
+.azka-team-placeholder-hint {
+    font-size: 0.8rem;
+    color: var(--text-slate);
+    max-width: 340px;
+    line-height: 1.45;
+}
+
+.azka-team-placeholder-hint code {
+    background-color: #FFFFFF;
+    border: 1px solid #D5EDE3;
+    border-radius: 5px;
+    padding: 0.1rem 0.35rem;
+    color: var(--teal-primary);
+    font-size: 0.76rem;
+}
+
+.azka-team-members-section {
+    margin-top: 1.85rem;
+}
+
+.azka-team-members-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.1rem;
+}
+
+.azka-team-member-card {
+    background-color: #FFFFFF;
+    border: 1px solid #DCEEE7;
+    border-top: 3px solid #A8E6CF;
+    border-radius: 14px;
+    padding: 1.15rem 1.25rem;
+    box-shadow: 0 3px 12px rgba(7, 94, 84, 0.035);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.azka-team-member-card:hover {
+    transform: translateY(-2px);
+    border-color: #9EE0C6;
+    border-top-color: var(--teal-primary);
+    background-color: #FAFEFC;
+    box-shadow: 0 8px 20px rgba(7, 134, 111, 0.08);
+}
+
+.azka-team-member-name {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text-heading);
+    line-height: 1.4;
+    margin-bottom: 0.28rem;
+}
+
+.azka-team-member-role {
+    font-size: 0.815rem;
+    color: var(--teal-primary);
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+/* Bottom Page Copyright Footer */
+.azka-bottom-footer {
+    background-color: #FFFFFF;
+    border-top: 1px solid #EAF2EE;
+    padding: 1.75rem 1.5rem;
+    text-align: center;
+}
+
+.azka-bottom-footer-copy {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #475569;
+    margin: 0 0 0.25rem;
+}
+
+.azka-bottom-footer-note {
+    font-size: 0.8rem;
+    color: #94A3B8;
+    margin: 0;
+}
+
+/* Modal Styling */
+.azka-modal-content {
+    background-color: var(--pure-white);
+    border: none;
+    border-radius: 16px;
+}
+
+.azka-modal-icon-wrap {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background-color: #F0FAF5;
+    color: var(--teal-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.35rem;
+}
+
+.azka-info-alert {
+    background-color: #F0FAF5;
+    border: 1px solid var(--mint-soft);
+    border-radius: 10px;
+    padding: 0.85rem 1rem;
+    display: flex;
+    align-items: flex-start;
+    color: var(--text-heading);
+}
+
+.azka-info-alert i {
+    color: var(--teal-primary);
+    font-size: 1.2rem;
+    margin-top: 0.1rem;
+}
+
+/* ================== RESPONSIVENESS ================== */
+/* Large screens / laptops */
+@media (max-width: 1200px) {
+    .azka-left-top {
+        top: 2rem;
+        left: 2.25rem;
+    }
+    .azka-left-content-column {
+        margin-left: 90px;
+        max-width: 420px;
+        width: calc(100% - 90px - 1.5rem);
+    }
+    .azka-medicine-illustration {
+        max-width: 275px;
+    }
+    .azka-panel-right {
+        padding: 2.5rem;
+    }
+    .azka-left-headline {
+        font-size: 1.95rem;
+    }
+}
+
+/* Tablet screens (768px - 991px) */
+@media (max-width: 991px) {
+    .azka-split-screen {
+        flex-direction: column;
+    }
+    
+    .azka-panel-left {
+        width: 100%;
+        min-height: auto;
+        padding: 2.5rem 1.5rem;
+        justify-content: flex-start;
+    }
+    
+    .azka-left-top {
+        position: static;
+        margin-bottom: 1.5rem;
+        max-width: 100%;
+        padding-right: 0;
+    }
+
+    .azka-illustration-box {
+        display: none;
+    }
+
+    .azka-left-middle {
+        margin: 0;
+        padding: 0;
+        max-width: 100%;
+    }
+
+    .azka-left-content-column {
+        margin-left: 0;
+        padding-left: 0;
+        padding-right: 0;
+        max-width: 100%;
+        width: 100%;
+    }
+
+    .azka-left-headline {
+        font-size: 1.85rem;
+    }
+
+    .azka-left-bottom {
+        margin-top: 1.25rem;
+        padding-top: 1rem;
+        max-width: 100%;
+    }
+
+    .azka-panel-right {
+        width: 100%;
+        min-height: auto;
+        padding: 2.5rem 1.5rem;
+    }
+
+    .azka-about-grid {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+    }
+
+    .azka-team-members-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* Mobile screens (< 768px) */
+@media (max-width: 767px) {
+    .azka-panel-left {
+        padding: 2rem 1.25rem;
+    }
+
+    .azka-brand-title-left {
+        font-size: 1.25rem;
+    }
+
+    .azka-left-headline {
+        font-size: 1.5rem;
+    }
+
+    .azka-left-desc {
+        font-size: 0.95rem;
+    }
+
+    .azka-left-bottom {
+        display: none;
+    }
+
+    .azka-panel-right {
+        padding: 2rem 1.25rem;
+    }
+
+    .azka-form-heading {
+        font-size: 1.6rem;
+    }
+
+    .azka-about-section {
+        padding: 3rem 1rem 2.5rem;
+    }
+
+    .azka-about-card {
+        padding: 1.35rem;
+        border-radius: 14px;
+    }
+}
+
+@media (max-width: 575px) {
+    .azka-team-members-grid {
+        grid-template-columns: 1fr;
+    }
+}

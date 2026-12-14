@@ -91,40 +91,63 @@ class PembelianAndPemasokTest extends TestCase
         $this->assertDatabaseMissing('pemasok', ['id' => $pemasok->id]);
     }
 
-    public function test_user_can_view_pembelian_index(): void
+    public function test_user_can_view_penerimaan_index_and_create(): void
     {
         $user = User::where('username', 'kasir')->first();
 
-        $response = $this->actingAs($user)->get('/pembelian');
+        $indexResponse = $this->actingAs($user)->get('/penerimaan');
+        $indexResponse->assertStatus(200)
+            ->assertSee('Penerimaan Obat dari Pemasok')
+            ->assertSee('Faktur Penerimaan Obat')
+            ->assertSee('Kelola Pemasok')
+            ->assertSee(route('pemasok.index'), false)
+            ->assertSee('Catat Penerimaan Obat')
+            ->assertDontSee('Data Pemasok (PBF)')
+            ->assertDontSee('tab-pemasok-btn', false)
+            ->assertDontSee('tab-pemasok-pane', false);
 
-        $response->assertStatus(200);
-        $response->assertSee('Transaksi Pembelian Obat (PBF)');
+        // Pencarian dan filter faktur tetap berjalan
+        $pembelian = Pembelian::first();
+        if ($pembelian) {
+            $this->actingAs($user)->get('/penerimaan?search=' . urlencode($pembelian->nomor_faktur))
+                ->assertStatus(200)
+                ->assertSee($pembelian->nomor_faktur);
+        }
+
+        $this->actingAs($user)->get('/penerimaan/baru')
+            ->assertStatus(200)
+            ->assertSee('Catat Penerimaan Obat dari Pemasok');
     }
 
-    public function test_user_can_view_pembelian_create_page(): void
-    {
-        $user = User::where('username', 'kasir')->first();
-
-        $response = $this->actingAs($user)->get('/pembelian/baru');
-
-        $response->assertStatus(200);
-        $response->assertSee('Pencatatan Faktur Pembelian Obat');
-    }
-
-    public function test_user_can_store_pembelian_lunas_with_stock_increment_and_cash_out(): void
+    public function test_pemasok_with_purchases_is_deactivated_instead_of_deleted(): void
     {
         $user = User::where('username', 'pemilik')->first();
+        $pemasokWithPurchase = Pemasok::has('pembelians')->first();
+
+        $response = $this->actingAs($user)->delete("/pemasok/{$pemasokWithPurchase->id}");
+
+        $response->assertRedirect('/pemasok');
+        $response->assertSessionHas('info');
+        $this->assertDatabaseHas('pemasok', [
+            'id' => $pemasokWithPurchase->id,
+            'is_active' => false,
+        ]);
+    }
+
+    public function test_user_can_store_penerimaan_and_auto_increment_stock(): void
+    {
+        $user = User::where('username', 'kasir')->first();
         $pemasok = Pemasok::first();
         $obat = Obat::first();
         $initialStock = $obat->total_stok;
 
-        $response = $this->actingAs($user)->post('/pembelian', [
+        $response = $this->actingAs($user)->post('/penerimaan', [
             'nomor_faktur' => 'FB-TEST-0001',
             'pemasok_id' => $pemasok->id,
             'tanggal_pembelian' => Carbon::today()->toDateString(),
             'status_pembayaran' => 'lunas',
             'metode_pembayaran' => 'tunai',
-            'catatan' => 'Faktur pengadaan obat batch baru',
+            'catatan' => 'Faktur penerimaan obat batch baru',
             'items' => [
                 [
                     'obat_id' => $obat->id,
@@ -138,22 +161,17 @@ class PembelianAndPemasokTest extends TestCase
 
         $pembelian = Pembelian::where('nomor_faktur', 'FB-TEST-0001')->first();
         $this->assertNotNull($pembelian);
-        $response->assertRedirect('/pembelian/' . $pembelian->id);
+        $response->assertRedirect('/penerimaan/' . $pembelian->id);
 
         $this->assertEquals(240000, $pembelian->total_biaya);
-        $this->assertEquals('lunas', $pembelian->status_pembayaran);
-
-        // Pastikan stok bertambah
         $this->assertEquals($initialStock + 20, $obat->fresh()->total_stok);
 
-        // Pastikan batch tersimpan
         $this->assertDatabaseHas('batch_obat', [
             'obat_id' => $obat->id,
             'nomor_batch' => 'BATCH-TEST-BUY-01',
             'stok' => 20,
         ]);
 
-        // Pastikan mutasi stok tercatat
         $this->assertDatabaseHas('mutasi_stok', [
             'obat_id' => $obat->id,
             'jenis_mutasi' => 'pembelian',
@@ -161,104 +179,43 @@ class PembelianAndPemasokTest extends TestCase
             'referensi_tipe' => 'pembelian',
             'referensi_id' => $pembelian->id,
         ]);
-
-        // Pastikan transaksi kas keluar otomatis tercatat
-        $this->assertDatabaseHas('transaksi_keuangan', [
-            'jenis' => 'pengeluaran',
-            'kategori' => 'pembelian_obat',
-            'nominal' => 240000,
-            'referensi_tipe' => 'pembelian',
-            'referensi_id' => $pembelian->id,
-        ]);
     }
 
-    public function test_user_can_store_pembelian_belum_lunas_without_cash_out(): void
+    public function test_penerimaan_rejects_mismatched_expiry_date_for_existing_batch(): void
     {
         $user = User::where('username', 'pemilik')->first();
         $pemasok = Pemasok::first();
-        $obat = Obat::first();
+        $existingBatch = BatchObat::first();
 
-        $response = $this->actingAs($user)->post('/pembelian', [
-            'nomor_faktur' => 'FB-TEMPO-0002',
+        $response = $this->actingAs($user)->from('/penerimaan/baru')->post('/penerimaan', [
+            'nomor_faktur' => 'FB-MISMATCH-01',
             'pemasok_id' => $pemasok->id,
             'tanggal_pembelian' => Carbon::today()->toDateString(),
-            'status_pembayaran' => 'belum_lunas',
-            'metode_pembayaran' => 'transfer',
-            'catatan' => 'Pembayaran tempo 30 hari',
+            'status_pembayaran' => 'lunas',
+            'metode_pembayaran' => 'tunai',
             'items' => [
                 [
-                    'obat_id' => $obat->id,
-                    'nomor_batch' => 'BATCH-TEMPO-02',
-                    'tanggal_kedaluwarsa' => Carbon::today()->addMonths(18)->toDateString(),
-                    'jumlah' => 10,
-                    'harga_beli_satuan' => 15000,
-                ],
-            ],
-        ]);
-
-        $pembelian = Pembelian::where('nomor_faktur', 'FB-TEMPO-0002')->first();
-        $this->assertNotNull($pembelian);
-        $this->assertEquals('belum_lunas', $pembelian->status_pembayaran);
-
-        // Belum lunas tidak boleh mencatat kas keluar saat pembuatan
-        $this->assertDatabaseMissing('transaksi_keuangan', [
-            'referensi_tipe' => 'pembelian',
-            'referensi_id' => $pembelian->id,
-        ]);
-    }
-
-    public function test_user_can_settle_hutang_pembelian(): void
-    {
-        $user = User::where('username', 'pemilik')->first();
-        $pemasok = Pemasok::first();
-        $obat = Obat::first();
-
-        // Buat pembelian tempo
-        $this->actingAs($user)->post('/pembelian', [
-            'nomor_faktur' => 'FB-TEMPO-0003',
-            'pemasok_id' => $pemasok->id,
-            'tanggal_pembelian' => Carbon::today()->toDateString(),
-            'status_pembayaran' => 'belum_lunas',
-            'metode_pembayaran' => 'transfer',
-            'items' => [
-                [
-                    'obat_id' => $obat->id,
-                    'nomor_batch' => 'BATCH-TEMPO-03',
-                    'tanggal_kedaluwarsa' => Carbon::today()->addMonths(12)->toDateString(),
-                    'jumlah' => 10,
+                    'obat_id' => $existingBatch->obat_id,
+                    'nomor_batch' => $existingBatch->nomor_batch,
+                    'tanggal_kedaluwarsa' => Carbon::parse($existingBatch->tanggal_kedaluwarsa)->addDays(30)->toDateString(),
+                    'jumlah' => 5,
                     'harga_beli_satuan' => 10000,
                 ],
             ],
         ]);
 
-        $pembelian = Pembelian::where('nomor_faktur', 'FB-TEMPO-0003')->first();
-
-        // Lakukan pelunasan
-        $response = $this->actingAs($user)->post("/pembelian/{$pembelian->id}/pelunasan", [
-            'metode_pembayaran' => 'transfer',
-            'tanggal_pelunasan' => Carbon::today()->toDateString(),
-        ]);
-
-        $response->assertRedirect('/pembelian/' . $pembelian->id);
-        $this->assertEquals('lunas', $pembelian->fresh()->status_pembayaran);
-
-        // Pastikan sekarang tercatat pada kas keluar
-        $this->assertDatabaseHas('transaksi_keuangan', [
-            'jenis' => 'pengeluaran',
-            'kategori' => 'pembelian_obat',
-            'nominal' => 100000,
-            'referensi_tipe' => 'pembelian',
-            'referensi_id' => $pembelian->id,
-        ]);
+        $response->assertRedirect('/penerimaan/baru');
+        $response->assertSessionHasErrors('items.0.tanggal_kedaluwarsa');
+        $this->assertDatabaseMissing('pembelian', ['nomor_faktur' => 'FB-MISMATCH-01']);
     }
 
-    public function test_user_can_view_pembelian_show_and_cetak(): void
+    public function test_user_can_view_penerimaan_show_and_cetak(): void
     {
         $user = User::where('username', 'pemilik')->first();
         $pemasok = Pemasok::first();
         $obat = Obat::first();
 
-        $this->actingAs($user)->post('/pembelian', [
+        $this->actingAs($user)->post('/penerimaan', [
             'nomor_faktur' => 'FB-VIEW-0004',
             'pemasok_id' => $pemasok->id,
             'tanggal_pembelian' => Carbon::today()->toDateString(),
@@ -277,12 +234,203 @@ class PembelianAndPemasokTest extends TestCase
 
         $pembelian = Pembelian::where('nomor_faktur', 'FB-VIEW-0004')->first();
 
-        $responseShow = $this->actingAs($user)->get("/pembelian/{$pembelian->id}");
-        $responseShow->assertStatus(200);
-        $responseShow->assertSee('FB-VIEW-0004');
+        $this->actingAs($user)->get("/penerimaan/{$pembelian->id}")
+            ->assertStatus(200)
+            ->assertSee('FB-VIEW-0004');
 
-        $responseCetak = $this->actingAs($user)->get("/pembelian/{$pembelian->id}/cetak");
-        $responseCetak->assertStatus(200);
-        $responseCetak->assertSee('Bukti Penerimaan Faktur');
+        $this->actingAs($user)->get("/penerimaan/{$pembelian->id}/cetak")
+            ->assertStatus(200)
+            ->assertSee('Bukti Penerimaan Faktur');
+    }
+
+    public function test_penerimaan_create_renders_payment_toggle_and_quick_obat_modal(): void
+    {
+        $user = User::where('username', 'pemilik')->first();
+
+        $response = $this->actingAs($user)->get('/penerimaan/baru');
+        $response->assertStatus(200)
+            ->assertSee('metode_pembayaran_wrapper', false)
+            ->assertSee('jatuh_tempo_wrapper', false)
+            ->assertSee('togglePaymentFields', false)
+            ->assertSee('+ Obat Baru')
+            ->assertSee('modalTambahObatQuick', false)
+            ->assertDontSee('name="kategori_id"', false);
+
+        foreach (Obat::GOLONGAN_OPTIONS as $gol) {
+            $response->assertSee($gol);
+        }
+    }
+
+    public function test_belum_lunas_requires_due_date_hides_fake_method_and_does_not_record_cash_outflow_until_paid(): void
+    {
+        $user = User::where('username', 'pemilik')->first();
+        $pemasok = Pemasok::first();
+        $obat = Obat::first();
+        $today = Carbon::today()->toDateString();
+
+        // 1. Jika belum_lunas tanpa tanggal_jatuh_tempo -> validasi gagal
+        $failResp = $this->actingAs($user)->from('/penerimaan/baru')->post('/penerimaan', [
+            'nomor_faktur' => 'FB-TEMPO-FAIL',
+            'pemasok_id' => $pemasok->id,
+            'tanggal_pembelian' => $today,
+            'status_pembayaran' => 'belum_lunas',
+            'items' => [
+                [
+                    'obat_id' => $obat->id,
+                    'nomor_batch' => 'BATCH-TEMPO-00',
+                    'tanggal_kedaluwarsa' => Carbon::today()->addMonths(12)->toDateString(),
+                    'jumlah' => 5,
+                    'harga_beli_satuan' => 10000,
+                ],
+            ],
+        ]);
+        $failResp->assertRedirect('/penerimaan/baru');
+        $failResp->assertSessionHasErrors('tanggal_jatuh_tempo');
+
+        // 2. Jika lunas tanpa metode_pembayaran -> validasi gagal
+        $failLunas = $this->actingAs($user)->from('/penerimaan/baru')->post('/penerimaan', [
+            'nomor_faktur' => 'FB-LUNAS-FAIL',
+            'pemasok_id' => $pemasok->id,
+            'tanggal_pembelian' => $today,
+            'status_pembayaran' => 'lunas',
+            'items' => [
+                [
+                    'obat_id' => $obat->id,
+                    'nomor_batch' => 'BATCH-LUNAS-00',
+                    'tanggal_kedaluwarsa' => Carbon::today()->addMonths(12)->toDateString(),
+                    'jumlah' => 5,
+                    'harga_beli_satuan' => 10000,
+                ],
+            ],
+        ]);
+        $failLunas->assertRedirect('/penerimaan/baru');
+        $failLunas->assertSessionHasErrors('metode_pembayaran');
+
+        // 3. Simpan belum_lunas dengan tanggal_jatuh_tempo (tanpa metode_pembayaran) -> sukses & metode_pembayaran NULL
+        $dueSoon = Carbon::today()->addDays(3)->toDateString();
+        $okResp = $this->actingAs($user)->post('/penerimaan', [
+            'nomor_faktur' => 'FB-TEMPO-0001',
+            'pemasok_id' => $pemasok->id,
+            'tanggal_pembelian' => $today,
+            'status_pembayaran' => 'belum_lunas',
+            'tanggal_jatuh_tempo' => $dueSoon,
+            'items' => [
+                [
+                    'obat_id' => $obat->id,
+                    'nomor_batch' => 'BATCH-TEMPO-01',
+                    'tanggal_kedaluwarsa' => Carbon::today()->addMonths(12)->toDateString(),
+                    'jumlah' => 10,
+                    'harga_beli_satuan' => 15000,
+                ],
+            ],
+        ]);
+
+        $pembelian = Pembelian::where('nomor_faktur', 'FB-TEMPO-0001')->first();
+        $this->assertNotNull($pembelian);
+        $okResp->assertRedirect('/penerimaan/' . $pembelian->id);
+
+        $this->assertEquals('belum_lunas', $pembelian->status_pembayaran);
+        $this->assertNull($pembelian->metode_pembayaran);
+        $this->assertEquals($dueSoon, $pembelian->tanggal_jatuh_tempo?->toDateString());
+        $this->assertNull($pembelian->tanggal_pelunasan);
+
+        // Tidak boleh ada transaksi pengeluaran kas sebelum dilunasi
+        $this->assertDatabaseMissing('transaksi_keuangan', [
+            'referensi_tipe' => 'pembelian',
+            'referensi_id' => $pembelian->id,
+        ]);
+
+        // Cek pengingat jatuh tempo terkonfigurasi: default 7 hari menampilkan peringatan (3 hari <= 7)
+        config(['apotek.pembelian.due_reminder_days' => 7]);
+        $statusSoon = $pembelian->statusJatuhTempo();
+        $this->assertEquals('upcoming', $statusSoon['level']);
+
+        // Jika konfigurasi diubah menjadi 2 hari -> 3 hari lagi belum masuk window peringatan
+        config(['apotek.pembelian.due_reminder_days' => 2]);
+        $this->assertEquals('normal', $pembelian->fresh()->statusJatuhTempo()['level']);
+        config(['apotek.pembelian.due_reminder_days' => 7]);
+
+        // Cek status jatuh tempo hari ini & terlambat
+        $pembelian->update(['tanggal_jatuh_tempo' => Carbon::today()->toDateString()]);
+        $this->assertEquals('due_today', $pembelian->fresh()->statusJatuhTempo()['level']);
+        $this->actingAs($user)->get('/penerimaan')->assertSee('Jatuh tempo hari ini');
+
+        $pembelian->update(['tanggal_jatuh_tempo' => Carbon::today()->subDays(2)->toDateString()]);
+        $this->assertEquals('overdue', $pembelian->fresh()->statusJatuhTempo()['level']);
+        $this->actingAs($user)->get('/penerimaan/' . $pembelian->id)->assertSee('Terlambat')
+            ->assertSee('Lunasi Sekarang');
+
+        // 4. Pelunasan faktur -> status menjadi lunas, metode terisi, dan pengeluaran kas tercatat
+        $pelunasanResp = $this->actingAs($user)->post("/penerimaan/{$pembelian->id}/pelunasan", [
+            'metode_pembayaran' => 'transfer',
+        ]);
+        $pelunasanResp->assertRedirect('/penerimaan/' . $pembelian->id);
+
+        $pembelian->refresh();
+        $this->assertEquals('lunas', $pembelian->status_pembayaran);
+        $this->assertEquals('transfer', $pembelian->metode_pembayaran);
+        $this->assertNotNull($pembelian->tanggal_pelunasan);
+        $this->assertNull($pembelian->statusJatuhTempo());
+
+        $this->assertDatabaseHas('transaksi_keuangan', [
+            'referensi_tipe' => 'pembelian',
+            'referensi_id' => $pembelian->id,
+            'jenis' => 'pengeluaran',
+            'metode_pembayaran' => 'transfer',
+            'nominal' => 150000,
+        ]);
+    }
+
+    public function test_quick_add_obat_via_ajax_from_penerimaan_creates_zero_stock_and_integrates_into_purchase(): void
+    {
+        $user = User::where('username', 'pemilik')->first();
+        $pemasok = Pemasok::first();
+
+        // 1. Tambah obat baru melalui AJAX dari modal + Obat Baru
+        $ajaxResponse = $this->actingAs($user)->postJson('/obat', [
+            'kode_obat' => 'OBT-QUICK-01',
+            'nama_obat' => 'Salbutamol Inhaler Quick',
+            'golongan_obat' => 'Obat Medis Siap Pakai',
+            'satuan' => 'Botol',
+            'harga_beli' => 45000,
+            'harga_jual' => 60000,
+            'stok_minimum' => 4,
+            'lokasi_rak' => 'Rak Khusus B-01',
+            'deskripsi' => 'Ditambahkan langsung dari halaman penerimaan obat',
+        ]);
+
+        $ajaxResponse->assertStatus(201)
+            ->assertJsonPath('obat.kode_obat', 'OBT-QUICK-01')
+            ->assertJsonPath('obat.nama_obat', 'Salbutamol Inhaler Quick')
+            ->assertJsonPath('obat.total_stok', 0);
+
+        $obatBaru = Obat::where('kode_obat', 'OBT-QUICK-01')->first();
+        $this->assertNotNull($obatBaru);
+        $this->assertEquals(0, $obatBaru->total_stok);
+
+        // 2. Simpan penerimaan obat memakai obat baru tersebut -> barulah stok bertambah
+        $this->actingAs($user)->post('/penerimaan', [
+            'nomor_faktur' => 'FB-QUICK-OBT-01',
+            'pemasok_id' => $pemasok->id,
+            'tanggal_pembelian' => Carbon::today()->toDateString(),
+            'status_pembayaran' => 'lunas',
+            'metode_pembayaran' => 'tunai',
+            'items' => [
+                [
+                    'obat_id' => $obatBaru->id,
+                    'nomor_batch' => 'BATCH-Q-01',
+                    'tanggal_kedaluwarsa' => Carbon::today()->addMonths(18)->toDateString(),
+                    'jumlah' => 12,
+                    'harga_beli_satuan' => 46000,
+                ],
+            ],
+        ])->assertRedirect();
+
+        $this->assertEquals(12, $obatBaru->fresh()->total_stok);
+        $this->assertDatabaseHas('batch_obat', [
+            'obat_id' => $obatBaru->id,
+            'nomor_batch' => 'BATCH-Q-01',
+            'stok' => 12,
+        ]);
     }
 }

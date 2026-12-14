@@ -1,46 +1,46 @@
 @if (session('success'))
-    <div class="alert alert-success alert-dismissible fade show d-flex align-items-center shadow-sm border-0 mb-4" role="alert" style="background-color: #dcfce7; color: #166534; border-left: 4px solid #16a34a !important;">
-        <i class="bi bi-check-circle-fill fs-5 me-2 text-success"></i>
+    <div class="alert azka-alert azka-alert-success alert-dismissible fade show d-flex align-items-center mb-4" role="alert">
+        <i class="bi bi-check-circle-fill fs-5 me-2 flex-shrink-0" style="color: var(--teal-primary);"></i>
         <div class="flex-grow-1">
             <strong>Berhasil!</strong> {{ session('success') }}
         </div>
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
     </div>
 @endif
 
 @if (session('error'))
-    <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center shadow-sm border-0 mb-4" role="alert" style="background-color: #fee2e2; color: #991b1b; border-left: 4px solid #dc2626 !important;">
-        <i class="bi bi-exclamation-triangle-fill fs-5 me-2 text-danger"></i>
+    <div class="alert azka-alert azka-alert-danger alert-dismissible fade show d-flex align-items-center mb-4" role="alert">
+        <i class="bi bi-exclamation-triangle-fill fs-5 me-2 flex-shrink-0 text-danger"></i>
         <div class="flex-grow-1">
             <strong>Perhatian / Error!</strong> {{ session('error') }}
         </div>
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
     </div>
 @endif
 
 @if (session('warning'))
-    <div class="alert alert-warning alert-dismissible fade show d-flex align-items-center shadow-sm border-0 mb-4" role="alert" style="background-color: #fef3c7; color: #92400e; border-left: 4px solid #d97706 !important;">
-        <i class="bi bi-exclamation-circle-fill fs-5 me-2 text-warning"></i>
+    <div class="alert azka-alert azka-alert-warning alert-dismissible fade show d-flex align-items-center mb-4" role="alert">
+        <i class="bi bi-exclamation-circle-fill fs-5 me-2 flex-shrink-0 text-warning"></i>
         <div class="flex-grow-1">
             <strong>Peringatan!</strong> {{ session('warning') }}
         </div>
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
     </div>
 @endif
 
 @if (session('info'))
-    <div class="alert alert-info alert-dismissible fade show d-flex align-items-center shadow-sm border-0 mb-4" role="alert" style="background-color: #e0f2fe; color: #075985; border-left: 4px solid #0284c7 !important;">
-        <i class="bi bi-info-circle-fill fs-5 me-2 text-info"></i>
+    <div class="alert azka-alert azka-alert-info alert-dismissible fade show d-flex align-items-center mb-4" role="alert">
+        <i class="bi bi-info-circle-fill fs-5 me-2 flex-shrink-0" style="color: var(--info-text);"></i>
         <div class="flex-grow-1">
             <strong>Informasi:</strong> {{ session('info') }}
         </div>
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
     </div>
 @endif
 
 @if (isset($errors) && $errors->any())
-    <div class="alert alert-danger alert-dismissible fade show shadow-sm border-0 mb-4" role="alert" style="background-color: #fee2e2; color: #991b1b; border-left: 4px solid #dc2626 !important;">
-        <div class="d-flex align-items-center mb-2">
+    <div class="alert azka-alert azka-alert-danger alert-dismissible fade show mb-4" role="alert">
+        <div class="d-flex align-items-center mb-1">
             <i class="bi bi-x-octagon-fill fs-5 me-2 text-danger"></i>
             <strong>Terdapat kesalahan pada input:</strong>
         </div>
@@ -49,6 +49,6 @@
                 <li>{{ $error }}</li>
             @endforeach
         </ul>
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
     </div>
 @endif

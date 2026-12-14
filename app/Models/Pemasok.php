@@ -33,4 +33,9 @@ class Pemasok extends Model
     {
         return $this->hasMany(Pembelian::class, 'pemasok_id');
     }
+
+    public function penggantianObats(): HasMany
+    {
+        return $this->hasMany(PenggantianObat::class, 'pemasok_id');
+    }
 }

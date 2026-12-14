@@ -4,14 +4,19 @@ namespace App\Http\Controllers;
 
 use App\Models\ActivityLog;
 use App\Models\BatchObat;
-use App\Models\KategoriObat;
 use App\Models\MutasiStok;
 use App\Models\Obat;
+use App\Models\Pemasok;
+use App\Models\PenggantianObat;
+use Carbon\Carbon;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class ObatController extends Controller
@@ -21,7 +26,16 @@ class ObatController extends Controller
      */
     public function index(Request $request): View
     {
-        $query = Obat::with('kategori');
+        $query = Obat::query()
+            ->withExists([
+                'detailPenjualans',
+                'detailPembelians',
+                'mutasiStoks',
+                'penyesuaianStoks',
+                'penggantianObats',
+                'batches',
+            ])
+            ->withSum('batches as batches_stok_sum', 'stok');
 
         // Filter Pencarian (Nama, Kode, Lokasi Rak)
         if ($search = $request->input('search')) {
@@ -30,11 +44,6 @@ class ObatController extends Controller
                   ->orWhere('kode_obat', 'like', "%{$search}%")
                   ->orWhere('lokasi_rak', 'like', "%{$search}%");
             });
-        }
-
-        // Filter Kategori
-        if ($kategoriId = $request->input('kategori_id')) {
-            $query->where('kategori_id', $kategoriId);
         }
 
         // Filter Golongan Obat
@@ -54,25 +63,38 @@ class ObatController extends Controller
             }
         }
 
-        // Filter Status Aktif
-        if ($request->has('is_active') && $request->input('is_active') !== '') {
-            $query->where('is_active', (bool) $request->input('is_active'));
+        // Filter Status Aktif (Default: hanya obat Aktif)
+        $statusAktif = (string) $request->input('is_active', '1');
+        if (!in_array($statusAktif, ['1', '0', 'all'], true)) {
+            $statusAktif = '1';
+        }
+
+        if ($statusAktif === '1') {
+            $query->where('is_active', true);
+        } elseif ($statusAktif === '0') {
+            $query->where('is_active', false);
         }
 
         $obats = $query->orderBy('nama_obat', 'asc')
             ->paginate(10)
             ->withQueryString();
 
-        $kategoris = KategoriObat::orderBy('nama_kategori', 'asc')->get();
+        $golongans = Obat::GOLONGAN_OPTIONS;
 
-        // Ringkasan Cepat Katalog
-        $totalObat = Obat::count();
-        $totalMenipis = Obat::whereColumn('total_stok', '<=', 'stok_minimum')->where('total_stok', '>', 0)->count();
-        $totalHabis = Obat::where('total_stok', '<=', 0)->count();
+        // Ringkasan Cepat Katalog (hanya obat aktif agar konsisten dengan Dashboard)
+        $totalObat = Obat::where('is_active', true)->count();
+        $totalMenipis = Obat::where('is_active', true)
+            ->whereColumn('total_stok', '<=', 'stok_minimum')
+            ->where('total_stok', '>', 0)
+            ->count();
+        $totalHabis = Obat::where('is_active', true)
+            ->where('total_stok', '<=', 0)
+            ->count();
 
         return view('obat.index', compact(
             'obats',
-            'kategoris',
+            'golongans',
+            'statusAktif',
             'totalObat',
             'totalMenipis',
             'totalHabis'
@@ -84,101 +106,79 @@ class ObatController extends Controller
      */
     public function create(): View
     {
-        $kategoris = KategoriObat::orderBy('nama_kategori', 'asc')->get();
+        $golongans = Obat::GOLONGAN_OPTIONS;
+        $nextKode = Obat::generateNextKode();
 
-        // Auto-generate kode obat berikutnya (misal: OBT-0006)
-        $latest = Obat::latest('id')->first();
-        $nextNumber = $latest ? ($latest->id + 1) : 1;
-        $nextKode = 'OBT-' . str_pad((string) $nextNumber, 4, '0', STR_PAD_LEFT);
-
-        return view('obat.create', compact('kategoris', 'nextKode'));
+        return view('obat.create', compact('golongans', 'nextKode'));
     }
 
     /**
-     * Menyimpan data obat baru dan opsi batch saldo awal ke database via DB Transaction.
+     * Menyimpan data master obat baru (stok awal 0, perubahan stok hanya lewat Penerimaan / Opname).
      */
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request): RedirectResponse|JsonResponse
     {
         $validated = $request->validate([
             'kode_obat' => ['required', 'string', 'max:50', 'unique:obat,kode_obat'],
-            'kategori_id' => ['required', 'exists:kategori_obat,id'],
             'nama_obat' => ['required', 'string', 'max:255'],
             'satuan' => ['required', 'string', 'max:50'],
-            'golongan_obat' => ['required', Rule::in(['Bebas', 'Bebas Terbatas', 'Keras', 'Herbal', 'Alkes'])],
+            'golongan_obat' => ['required', Rule::in(Obat::GOLONGAN_OPTIONS)],
             'harga_beli' => ['required', 'numeric', 'min:0'],
             'harga_jual' => ['required', 'numeric', 'min:0'],
             'stok_minimum' => ['required', 'integer', 'min:0'],
             'lokasi_rak' => ['nullable', 'string', 'max:50'],
             'deskripsi' => ['nullable', 'string'],
-
-            // Batch Saldo Awal (Opsional)
-            'nomor_batch' => ['nullable', 'string', 'max:100'],
-            'tanggal_kedaluwarsa' => ['required_with:nomor_batch', 'nullable', 'date'],
-            'stok_awal' => ['required_with:nomor_batch', 'nullable', 'integer', 'min:0'],
         ], [
             'kode_obat.required' => 'Kode obat wajib diisi.',
             'kode_obat.unique' => 'Kode obat ini sudah terdaftar.',
             'nama_obat.required' => 'Nama obat wajib diisi.',
-            'kategori_id.required' => 'Kategori obat wajib dipilih.',
             'satuan.required' => 'Satuan obat wajib diisi.',
+            'golongan_obat.required' => 'Golongan obat wajib dipilih.',
+            'golongan_obat.in' => 'Pilihan golongan obat tidak valid.',
             'harga_beli.required' => 'Harga beli wajib diisi.',
             'harga_jual.required' => 'Harga jual wajib diisi.',
             'stok_minimum.required' => 'Batas stok minimum wajib diisi.',
         ]);
 
-        DB::transaction(function () use ($validated, $request) {
-            $stokAwal = (int) ($validated['stok_awal'] ?? 0);
+        $obat = Obat::create([
+            'kode_obat' => $validated['kode_obat'],
+            'nama_obat' => $validated['nama_obat'],
+            'satuan' => $validated['satuan'],
+            'golongan_obat' => $validated['golongan_obat'],
+            'harga_beli' => $validated['harga_beli'],
+            'harga_jual' => $validated['harga_jual'],
+            'stok_minimum' => $validated['stok_minimum'],
+            'total_stok' => 0,
+            'lokasi_rak' => $validated['lokasi_rak'] ?? null,
+            'deskripsi' => $validated['deskripsi'] ?? null,
+            'is_active' => $request->boolean('is_active', true),
+        ]);
 
-            $obat = Obat::create([
-                'kode_obat' => $validated['kode_obat'],
-                'kategori_id' => $validated['kategori_id'],
-                'nama_obat' => $validated['nama_obat'],
-                'satuan' => $validated['satuan'],
-                'golongan_obat' => $validated['golongan_obat'],
-                'harga_beli' => $validated['harga_beli'],
-                'harga_jual' => $validated['harga_jual'],
-                'stok_minimum' => $validated['stok_minimum'],
-                'total_stok' => $stokAwal,
-                'lokasi_rak' => $validated['lokasi_rak'] ?? null,
-                'deskripsi' => $validated['deskripsi'] ?? null,
-                'is_active' => true,
-            ]);
+        ActivityLog::record(
+            'Tambah Obat',
+            'Obat',
+            'Menambahkan master obat baru: ' . $obat->nama_obat . ' (' . $obat->kode_obat . ')'
+        );
 
-            // Jika batch saldo awal diisi
-            if (!empty($validated['nomor_batch']) && $stokAwal > 0) {
-                $batch = BatchObat::create([
-                    'obat_id' => $obat->id,
-                    'nomor_batch' => $validated['nomor_batch'],
-                    'tanggal_kedaluwarsa' => $validated['tanggal_kedaluwarsa'],
-                    'stok' => $stokAwal,
-                    'harga_beli' => $validated['harga_beli'],
-                ]);
-
-                // Catat mutasi stok saldo awal
-                MutasiStok::create([
-                    'obat_id' => $obat->id,
-                    'batch_obat_id' => $batch->id,
-                    'user_id' => Auth::id(),
-                    'jenis_mutasi' => 'masuk',
-                    'jumlah' => $stokAwal,
-                    'stok_sebelum' => 0,
-                    'stok_sesudah' => $stokAwal,
-                    'referensi_tipe' => 'manual',
-                    'referensi_id' => null,
-                    'keterangan' => 'Saldo awal batch saat registrasi obat baru',
-                ]);
-            }
-
-            ActivityLog::record(
-                'Tambah Obat',
-                'Obat',
-                'Menambahkan obat baru: ' . $obat->nama_obat . ' (' . $obat->kode_obat . ') dengan stok awal: ' . $stokAwal
-            );
-        });
+        if ($request->expectsJson()) {
+            return response()->json([
+                'message' => 'Obat baru "' . $obat->nama_obat . '" berhasil ditambahkan ke master data.',
+                'obat' => [
+                    'id' => $obat->id,
+                    'kode_obat' => $obat->kode_obat,
+                    'nama_obat' => $obat->nama_obat,
+                    'satuan' => $obat->satuan,
+                    'golongan_obat' => $obat->golongan_obat,
+                    'harga_beli' => (float) $obat->harga_beli,
+                    'harga_jual' => (float) $obat->harga_jual,
+                    'total_stok' => (int) $obat->total_stok,
+                ],
+                'next_kode_obat' => Obat::generateNextKode(),
+            ], 201);
+        }
 
         return redirect()->route('obat.index')->with(
             'success',
-            'Obat "' . $validated['nama_obat'] . '" berhasil didaftarkan.'
+            'Obat "' . $obat->nama_obat . '" berhasil didaftarkan.'
         );
     }
 
@@ -187,7 +187,7 @@ class ObatController extends Controller
      */
     public function show(Obat $obat): View
     {
-        $obat->load(['kategori', 'batches' => function ($q) {
+        $obat->load(['batches' => function ($q) {
             $q->orderBy('tanggal_kedaluwarsa', 'asc');
         }]);
 
@@ -197,7 +197,13 @@ class ObatController extends Controller
             ->take(20)
             ->get();
 
-        return view('obat.show', compact('obat', 'mutasis'));
+        $penggantians = $obat->penggantianObats()
+            ->with(['pemasok', 'user', 'batchRusak', 'batchPengganti'])
+            ->latest('id')
+            ->take(10)
+            ->get();
+
+        return view('obat.show', compact('obat', 'mutasis', 'penggantians'));
     }
 
     /**
@@ -205,9 +211,10 @@ class ObatController extends Controller
      */
     public function edit(Obat $obat): View
     {
-        $kategoris = KategoriObat::orderBy('nama_kategori', 'asc')->get();
+        $golongans = Obat::GOLONGAN_OPTIONS;
+        $selectedGolongan = Obat::normalizeGolongan($obat->golongan_obat);
 
-        return view('obat.edit', compact('obat', 'kategoris'));
+        return view('obat.edit', compact('obat', 'golongans', 'selectedGolongan'));
     }
 
     /**
@@ -217,10 +224,9 @@ class ObatController extends Controller
     {
         $validated = $request->validate([
             'kode_obat' => ['required', 'string', 'max:50', Rule::unique('obat')->ignore($obat->id)],
-            'kategori_id' => ['required', 'exists:kategori_obat,id'],
             'nama_obat' => ['required', 'string', 'max:255'],
             'satuan' => ['required', 'string', 'max:50'],
-            'golongan_obat' => ['required', Rule::in(['Bebas', 'Bebas Terbatas', 'Keras', 'Herbal', 'Alkes'])],
+            'golongan_obat' => ['required', Rule::in(Obat::GOLONGAN_OPTIONS)],
             'harga_beli' => ['required', 'numeric', 'min:0'],
             'harga_jual' => ['required', 'numeric', 'min:0'],
             'stok_minimum' => ['required', 'integer', 'min:0'],
@@ -231,7 +237,8 @@ class ObatController extends Controller
             'kode_obat.required' => 'Kode obat wajib diisi.',
             'kode_obat.unique' => 'Kode obat sudah digunakan oleh obat lain.',
             'nama_obat.required' => 'Nama obat wajib diisi.',
-            'kategori_id.required' => 'Kategori obat wajib dipilih.',
+            'golongan_obat.required' => 'Golongan obat wajib dipilih.',
+            'golongan_obat.in' => 'Pilihan golongan obat tidak valid.',
         ]);
 
         $validated['is_active'] = $request->has('is_active');
@@ -251,41 +258,97 @@ class ObatController extends Controller
     }
 
     /**
-     * Menghapus obat atau menonaktifkannya jika memiliki transaksi.
+     * Menghapus obat secara permanen jika aman, atau menonaktifkannya tanpa mengubah stok/riwayat.
      */
-    public function destroy(Obat $obat): RedirectResponse
+    public function destroy(Request $request, Obat $obat): RedirectResponse
     {
-        $hasPenjualan = $obat->detailPenjualans()->exists();
-        $hasPembelian = $obat->detailPembelians()->exists();
+        $redirectParams = array_filter(
+            $request->only(['search', 'golongan_obat', 'status_stok', 'is_active', 'page']),
+            static fn ($v) => $v !== null && $v !== ''
+        );
 
-        if ($hasPenjualan || $hasPembelian) {
-            $obat->update(['is_active' => false]);
+        $intent = (string) $request->input('intent', '');
 
-            ActivityLog::record(
-                'Nonaktifkan Obat',
-                'Obat',
-                'Menonaktifkan obat ' . $obat->nama_obat . ' karena memiliki data transaksi penjualan/pembelian.'
-            );
+        try {
+            $result = DB::transaction(function () use ($obat, $intent) {
+                $lockedObat = Obat::lockForUpdate()->find($obat->id);
 
-            return redirect()->route('obat.index')->with(
-                'info',
-                'Obat "' . $obat->nama_obat . '" memiliki riwayat transaksi, status diubah menjadi Nonaktif untuk menjaga audit historis.'
+                if (!$lockedObat) {
+                    return [
+                        'type' => 'warning',
+                        'message' => 'Data obat tidak ditemukan atau sudah dihapus sebelumnya.',
+                    ];
+                }
+
+                $nama = $lockedObat->nama_obat;
+                $kode = $lockedObat->kode_obat;
+                $satuan = $lockedObat->satuan;
+                $analysis = $lockedObat->analyzeDeletionDependencies();
+
+                // Kondisi A: Aman dihapus permanen (stok kosong & belum memiliki riwayat/ketergantungan)
+                if ($analysis['can_force_delete'] && $intent !== 'deactivate') {
+                    $lockedObat->delete();
+
+                    ActivityLog::record(
+                        'Hapus Obat',
+                        'Obat',
+                        'Menghapus master obat secara permanen: ' . $nama . ' (' . $kode . ')'
+                    );
+
+                    return [
+                        'type' => 'success',
+                        'message' => 'Obat "' . $nama . '" berhasil dihapus.',
+                    ];
+                }
+
+                // Kondisi B: Memiliki stok atau riwayat transaksi/operasional -> tidak boleh hapus permanen
+                $blockers = $analysis['reasons'];
+                if ($analysis['has_stock']) {
+                    array_unshift($blockers, 'masih memiliki stok sebanyak ' . $analysis['stok_tersedia'] . ' ' . $satuan);
+                }
+                $reasonsText = implode(', ', $blockers);
+
+                // Jika request memaksa intent=delete pada obat yang tidak memenuhi syarat, tolak tanpa ubah data
+                if ($intent === 'delete' && !$analysis['can_force_delete']) {
+                    return [
+                        'type' => 'warning',
+                        'message' => 'Obat "' . $nama . '" tidak dapat dihapus permanen karena ' . $reasonsText . '.',
+                    ];
+                }
+
+                // Jika obat sudah Nonaktif, pertahankan seluruh data dan beri informasi jelas
+                if (!$lockedObat->is_active) {
+                    return [
+                        'type' => 'info',
+                        'message' => 'Obat "' . $nama . '" sudah berstatus Nonaktif dan tidak dapat dihapus permanen karena ' . $reasonsText . '.',
+                    ];
+                }
+
+                // Nonaktifkan obat aktif tanpa mengubah stok, batch, maupun riwayat transaksi
+                $lockedObat->update(['is_active' => false]);
+
+                ActivityLog::record(
+                    'Nonaktifkan Obat',
+                    'Obat',
+                    'Menonaktifkan obat ' . $nama . ' (' . $kode . ') karena ' . $reasonsText . '.'
+                );
+
+                return [
+                    'type' => 'success',
+                    'message' => 'Obat berhasil dinonaktifkan dan tidak lagi ditampilkan dalam katalog aktif. (' . $nama . ')',
+                ];
+            });
+
+            return redirect()->route('obat.index', $redirectParams)->with($result['type'], $result['message']);
+        } catch (\Throwable $e) {
+            Log::error('Gagal memproses penghapusan/penonaktifan obat ID ' . $obat->id . ': ' . $e->getMessage(), [
+                'exception' => $e,
+            ]);
+
+            return redirect()->route('obat.index', $redirectParams)->with(
+                'error',
+                'Obat "' . $obat->nama_obat . '" gagal diproses karena masih terhubung dengan data transaksi atau riwayat sistem.'
             );
         }
-
-        $nama = $obat->nama_obat;
-
-        DB::transaction(function () use ($obat, $nama) {
-            $obat->mutasiStoks()->delete();
-            $obat->batches()->delete();
-            $obat->delete();
-
-            ActivityLog::record('Hapus Obat', 'Obat', 'Menghapus obat: ' . $nama);
-        });
-
-        return redirect()->route('obat.index')->with(
-            'success',
-            'Obat "' . $nama . '" beserta seluruh batch awal berhasil dihapus.'
-        );
     }
 }

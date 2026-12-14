@@ -5,11 +5,9 @@ namespace App\Http\Controllers;
 use App\Models\ActivityLog;
 use App\Models\BatchObat;
 use App\Models\DetailPenjualan;
-use App\Models\KategoriObat;
 use App\Models\MutasiStok;
 use App\Models\Obat;
 use App\Models\Penjualan;
-use App\Models\TransaksiKeuangan;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
@@ -17,12 +15,13 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class PenjualanController extends Controller
 {
     /**
-     * Menampilkan riwayat transaksi penjualan kasir (POS).
+     * Menampilkan riwayat transaksi penjualan kasir (read-only).
      */
     public function index(Request $request): View
     {
@@ -39,6 +38,11 @@ class PenjualanController extends Controller
         // Filter Metode Pembayaran
         if ($metode = $request->input('metode_pembayaran')) {
             $query->where('metode_pembayaran', $metode);
+        }
+
+        // Filter Status Transaksi
+        if ($status = $request->input('status')) {
+            $query->where('status', $status);
         }
 
         // Filter Kasir / Petugas
@@ -61,12 +65,16 @@ class PenjualanController extends Controller
 
         $kasirs = User::orderBy('name', 'asc')->get();
 
-        // Metrik Statistik Ringkas Penjualan
-        $today = Carbon::today();
-        $transaksiHariIni = Penjualan::whereDate('tanggal_penjualan', $today)->count();
-        $omsetHariIni = Penjualan::whereDate('tanggal_penjualan', $today)->sum('total_bayar');
-        $totalOmset = Penjualan::sum('total_bayar');
-        $totalTransaksi = Penjualan::count();
+        // Metrik Statistik Ringkas Penjualan (Hanya transaksi selesai)
+        $today = Carbon::today()->toDateString();
+        $transaksiHariIni = Penjualan::whereDate('tanggal_penjualan', $today)
+            ->where('status', 'selesai')
+            ->count();
+        $omsetHariIni = (float) Penjualan::whereDate('tanggal_penjualan', $today)
+            ->where('status', 'selesai')
+            ->sum('total_bayar');
+        $totalOmset = (float) Penjualan::where('status', 'selesai')->sum('total_bayar');
+        $totalTransaksi = Penjualan::where('status', 'selesai')->count();
 
         return view('penjualan.index', compact(
             'penjualans',
@@ -79,31 +87,36 @@ class PenjualanController extends Controller
     }
 
     /**
-     * Menampilkan antarmuka kasir penjualan baru (POS).
+     * Menampilkan antarmuka kasir penjualan baru (POS) dengan stok layak jual (anti-ED).
      */
     public function create(): View
     {
-        // Hanya obat aktif yang memiliki persediaan stok > 0
+        // Hanya obat aktif yang memiliki stok layak jual (belum kedaluwarsa) > 0
         $obats = Obat::where('is_active', true)
-            ->where('total_stok', '>', 0)
-            ->with(['kategori', 'batches' => function ($q) {
-                $q->where('stok', '>', 0)->orderBy('tanggal_kedaluwarsa', 'asc');
-            }])
+            ->whereHas('usableBatches')
+            ->with(['usableBatches'])
             ->orderBy('nama_obat', 'asc')
-            ->get();
+            ->get()
+            ->map(function (Obat $obat) {
+                $obat->setAttribute('stok_layak_jual', (int) $obat->usableBatches->sum('stok'));
+                return $obat;
+            });
 
-        $kategoris = KategoriObat::orderBy('nama_kategori', 'asc')->get();
+        $golongans = Obat::GOLONGAN_OPTIONS;
 
-        // Auto-generate nomor invoice: TRX-YYYYMMDD-XXXX
+        // Auto-generate nomor invoice unik: TRX-YYYYMMDD-XXXX
         $todayStr = Carbon::today()->format('Ymd');
-        $countToday = Penjualan::whereDate('tanggal_penjualan', Carbon::today())->count();
-        $nextInvoice = 'TRX-' . $todayStr . '-' . str_pad((string) ($countToday + 1), 4, '0', STR_PAD_LEFT);
+        $seq = Penjualan::whereDate('tanggal_penjualan', Carbon::today())->count() + 1;
+        do {
+            $nextInvoice = 'TRX-' . $todayStr . '-' . str_pad((string) $seq, 4, '0', STR_PAD_LEFT);
+            $seq++;
+        } while (Penjualan::where('nomor_invoice', $nextInvoice)->exists());
 
-        return view('penjualan.create', compact('obats', 'kategoris', 'nextInvoice'));
+        return view('penjualan.create', compact('obats', 'golongans', 'nextInvoice'));
     }
 
     /**
-     * Menyimpan transaksi penjualan kasir dengan alokasi batch FEFO dan mutasi kas.
+     * Menyimpan transaksi penjualan kasir dengan alokasi batch FEFO anti-kedaluwarsa & validasi server-side ketat.
      */
     public function store(Request $request): RedirectResponse
     {
@@ -112,39 +125,35 @@ class PenjualanController extends Controller
             'nama_pelanggan' => ['nullable', 'string', 'max:255'],
             'metode_pembayaran' => ['required', Rule::in(['tunai', 'transfer', 'qris'])],
             'diskon' => ['nullable', 'numeric', 'min:0'],
-            'jumlah_diterima' => ['required', 'numeric', 'min:0'],
+            'jumlah_diterima' => ['required_if:metode_pembayaran,tunai', 'nullable', 'numeric', 'min:0'],
             'catatan' => ['nullable', 'string', 'max:500'],
 
             // Validasi keranjang item obat
             'items' => ['required', 'array', 'min:1'],
             'items.*.obat_id' => ['required', 'exists:obat,id'],
             'items.*.jumlah' => ['required', 'integer', 'min:1'],
-            'items.*.harga_satuan' => ['required', 'numeric', 'min:0'],
-            'items.*.batch_obat_id' => ['nullable', 'string'],
         ], [
             'nomor_invoice.required' => 'Nomor invoice wajib diisi.',
             'nomor_invoice.unique' => 'Nomor invoice ini sudah pernah digunakan.',
             'items.required' => 'Keranjang penjualan tidak boleh kosong. Pilih minimal 1 obat.',
             'items.*.obat_id.required' => 'Obat wajib dipilih.',
             'items.*.jumlah.min' => 'Jumlah pembelian obat minimal 1 unit.',
-            'jumlah_diterima.required' => 'Nominal uang yang diterima wajib diisi.',
+            'jumlah_diterima.required_if' => 'Nominal uang yang diterima wajib diisi untuk pembayaran tunai.',
         ]);
 
-        $diskon = (float) ($validated['diskon'] ?? 0);
-        $namaPelanggan = !empty(trim($validated['nama_pelanggan'] ?? '')) ? trim($validated['nama_pelanggan']) : 'Pelanggan Umum';
-
-        // 1. Cek ketersediaan stok fisik seluruh obat sebelum transaksi diproses
+        // Gabungkan kuantitas jika obat_id yang sama dikirim lebih dari 1 baris
+        $aggregatedItems = [];
         foreach ($validated['items'] as $item) {
-            $obat = Obat::findOrFail($item['obat_id']);
-            if ($obat->total_stok < $item['jumlah']) {
-                return back()->withInput()->with(
-                    'error',
-                    'Stok obat "' . $obat->nama_obat . '" tidak mencukupi! Tersedia ' . $obat->total_stok . ' ' . $obat->satuan . ', permintaan kasir: ' . $item['jumlah'] . ' ' . $obat->satuan . '.'
-                );
-            }
+            $obatId = (int) $item['obat_id'];
+            $aggregatedItems[$obatId] = ($aggregatedItems[$obatId] ?? 0) + (int) $item['jumlah'];
         }
 
-        $penjualan = DB::transaction(function () use ($validated, $diskon, $namaPelanggan) {
+        $diskon = (float) ($validated['diskon'] ?? 0);
+        $namaPelanggan = !empty(trim($validated['nama_pelanggan'] ?? ''))
+            ? trim($validated['nama_pelanggan'])
+            : 'Pelanggan Umum';
+
+        $penjualan = DB::transaction(function () use ($validated, $aggregatedItems, $diskon, $namaPelanggan) {
             $totalHarga = 0;
 
             // 1. Buat record transaksi penjualan master
@@ -156,52 +165,56 @@ class PenjualanController extends Controller
                 'total_harga' => 0,
                 'diskon' => $diskon,
                 'total_bayar' => 0,
-                'jumlah_diterima' => (float) $validated['jumlah_diterima'],
+                'jumlah_diterima' => 0,
                 'kembalian' => 0,
                 'metode_pembayaran' => $validated['metode_pembayaran'],
                 'status' => 'selesai',
                 'catatan' => $validated['catatan'] ?? null,
             ]);
 
-            // 2. Proses tiap item dan alokasikan batch berbasis FEFO
-            foreach ($validated['items'] as $item) {
-                $obat = Obat::findOrFail($item['obat_id']);
-                $qtyNeeded = (int) $item['jumlah'];
-                $hargaSatuan = (float) $item['harga_satuan'];
-                $itemSubtotal = $qtyNeeded * $hargaSatuan;
-                $totalHarga += $itemSubtotal;
+            $todayDate = Carbon::today()->toDateString();
 
-                // Cek apakah kasir memilih batch tertentu atau Auto FEFO
-                $batchIdParam = $item['batch_obat_id'] ?? 'auto';
+            // 2. Proses tiap item dengan penguncian baris & alokasi FEFO (mengecualikan batch kedaluwarsa)
+            foreach ($aggregatedItems as $obatId => $qtyNeeded) {
+                $obat = Obat::lockForUpdate()->findOrFail($obatId);
 
-                if ($batchIdParam !== 'auto' && !empty($batchIdParam)) {
-                    // Kasir memilih batch spesifik
-                    $batchesToUse = BatchObat::where('id', $batchIdParam)
-                        ->where('obat_id', $obat->id)
-                        ->where('stok', '>', 0)
-                        ->get();
-                } else {
-                    // Sistem alokasi otomatis FEFO: urutkan tanggal_kedaluwarsa ASC
-                    $batchesToUse = BatchObat::where('obat_id', $obat->id)
-                        ->where('stok', '>', 0)
-                        ->orderBy('tanggal_kedaluwarsa', 'asc')
-                        ->get();
+                if (!$obat->is_active) {
+                    throw ValidationException::withMessages([
+                        'items' => 'Obat "' . $obat->nama_obat . '" berstatus nonaktif dan tidak dapat dijual.',
+                    ]);
                 }
 
-                $qtyRemaining = $qtyNeeded;
+                $batchesToUse = BatchObat::where('obat_id', $obat->id)
+                    ->where('stok', '>', 0)
+                    ->whereDate('tanggal_kedaluwarsa', '>', $todayDate)
+                    ->orderBy('tanggal_kedaluwarsa', 'asc')
+                    ->orderBy('id', 'asc')
+                    ->lockForUpdate()
+                    ->get();
 
+                $stokLayakJual = (int) $batchesToUse->sum('stok');
+                if ($stokLayakJual < $qtyNeeded) {
+                    throw ValidationException::withMessages([
+                        'items' => 'Stok layak jual (belum kedaluwarsa) untuk "' . $obat->nama_obat . '" tidak mencukupi! Tersedia ' . $stokLayakJual . ' ' . $obat->satuan . ', permintaan kasir: ' . $qtyNeeded . ' ' . $obat->satuan . '.',
+                    ]);
+                }
+
+                // Selalu gunakan harga jual resmi dari master obat di server
+                $hargaSatuan = (float) $obat->harga_jual;
+                $totalHarga += $qtyNeeded * $hargaSatuan;
+
+                $qtyRemaining = $qtyNeeded;
                 foreach ($batchesToUse as $batch) {
                     if ($qtyRemaining <= 0) {
                         break;
                     }
 
-                    $qtyFromThisBatch = min($qtyRemaining, $batch->stok);
-
-                    $stokSebelum = $batch->stok;
+                    $qtyFromThisBatch = min($qtyRemaining, (int) $batch->stok);
+                    $stokSebelum = (int) $batch->stok;
                     $batch->decrement('stok', $qtyFromThisBatch);
-                    $stokSesudah = $batch->stok;
+                    $batch->refresh();
+                    $stokSesudah = (int) $batch->stok;
 
-                    // Buat baris detail penjualan
                     DetailPenjualan::create([
                         'penjualan_id' => $penjualan->id,
                         'obat_id' => $obat->id,
@@ -214,7 +227,6 @@ class PenjualanController extends Controller
                         'subtotal' => $qtyFromThisBatch * $hargaSatuan,
                     ]);
 
-                    // Catat buku mutasi persediaan keluar
                     MutasiStok::create([
                         'obat_id' => $obat->id,
                         'batch_obat_id' => $batch->id,
@@ -231,20 +243,35 @@ class PenjualanController extends Controller
                     $qtyRemaining -= $qtyFromThisBatch;
                 }
 
-                // Sinkronisasi total stok master obat
+                if ($qtyRemaining !== 0) {
+                    throw ValidationException::withMessages([
+                        'items' => 'Alokasi stok FEFO gagal diselesaikan untuk "' . $obat->nama_obat . '".',
+                    ]);
+                }
+
                 $obat->recalculateTotalStok();
             }
 
-            // 3. Kalkulasi Grand Total, Total Bayar, dan Kembalian
-            $totalBayar = max(0, $totalHarga - $diskon);
-            $jumlahDiterima = (float) $validated['jumlah_diterima'];
+            // 3. Validasi diskon & pembayaran
+            if ($diskon > $totalHarga) {
+                throw ValidationException::withMessages([
+                    'diskon' => 'Potongan diskon tidak boleh melebihi total belanja (Rp ' . number_format($totalHarga, 0, ',', '.') . ').',
+                ]);
+            }
 
-            // Jika pembayaran non-tunai (transfer/qris), otomatis set jumlah diterima = total bayar
-            if (in_array($validated['metode_pembayaran'], ['transfer', 'qris'])) {
+            $totalBayar = max(0, $totalHarga - $diskon);
+
+            if (in_array($validated['metode_pembayaran'], ['transfer', 'qris'], true)) {
                 $jumlahDiterima = $totalBayar;
                 $kembalian = 0;
             } else {
-                $kembalian = max(0, $jumlahDiterima - $totalBayar);
+                $jumlahDiterima = (float) ($validated['jumlah_diterima'] ?? 0);
+                if ($jumlahDiterima < $totalBayar) {
+                    throw ValidationException::withMessages([
+                        'jumlah_diterima' => 'Nominal uang diterima (Rp ' . number_format($jumlahDiterima, 0, ',', '.') . ') kurang dari total tagihan (Rp ' . number_format($totalBayar, 0, ',', '.') . ').',
+                    ]);
+                }
+                $kembalian = $jumlahDiterima - $totalBayar;
             }
 
             $penjualan->update([
@@ -254,25 +281,7 @@ class PenjualanController extends Controller
                 'kembalian' => $kembalian,
             ]);
 
-            // 4. Catat otomatis Pemasukan Kas di modul keuangan
-            $todayCode = Carbon::today()->format('Ymd');
-            $kodeTransaksi = 'KAS-IN-' . $todayCode . '-POS' . str_pad((string) $penjualan->id, 4, '0', STR_PAD_LEFT);
-            $metodeKas = $validated['metode_pembayaran'] === 'qris' ? 'transfer' : $validated['metode_pembayaran'];
-
-            TransaksiKeuangan::create([
-                'kode_transaksi' => $kodeTransaksi,
-                'user_id' => Auth::id(),
-                'jenis' => 'pemasukan',
-                'kategori' => 'penjualan_obat',
-                'nominal' => $totalBayar,
-                'tanggal' => Carbon::today(),
-                'metode_pembayaran' => $metodeKas,
-                'referensi_tipe' => 'penjualan',
-                'referensi_id' => $penjualan->id,
-                'keterangan' => 'Pemasukan penjualan obat struk #' . $penjualan->nomor_invoice . ' (' . $namaPelanggan . ')',
-            ]);
-
-            // 5. Catat log audit aktivitas
+            // 4. Catat log audit aktivitas
             ActivityLog::record(
                 'Transaksi Penjualan',
                 'Penjualan',
@@ -289,13 +298,80 @@ class PenjualanController extends Controller
     }
 
     /**
-     * Menampilkan rincian lengkap transaksi penjualan.
+     * Menampilkan rincian lengkap transaksi penjualan (read-only).
      */
     public function show(Penjualan $penjualan): View
     {
-        $penjualan->load(['user', 'details.obat', 'details.batch', 'transaksiKeuangan']);
+        $penjualan->load(['user', 'details.obat', 'details.batch']);
 
         return view('penjualan.show', compact('penjualan'));
+    }
+
+    /**
+     * Membatalkan transaksi penjualan secara terkontrol (khusus Pemilik) dengan mengembalikan stok batch.
+     */
+    public function batal(Request $request, Penjualan $penjualan): RedirectResponse
+    {
+        $validated = $request->validate([
+            'alasan_batal' => ['required', 'string', 'max:255'],
+        ], [
+            'alasan_batal.required' => 'Alasan pembatalan transaksi wajib diisi.',
+        ]);
+
+        if ($penjualan->status === 'dibatalkan') {
+            return back()->with('info', 'Transaksi #' . $penjualan->nomor_invoice . ' sudah berstatus dibatalkan.');
+        }
+
+        DB::transaction(function () use ($penjualan, $validated) {
+            $lockedPenjualan = Penjualan::with('details')->lockForUpdate()->findOrFail($penjualan->id);
+            if ($lockedPenjualan->status === 'dibatalkan') {
+                return;
+            }
+
+            foreach ($lockedPenjualan->details as $detail) {
+                $batch = BatchObat::lockForUpdate()->findOrFail($detail->batch_obat_id);
+                $obat = Obat::lockForUpdate()->findOrFail($detail->obat_id);
+
+                $stokSebelum = (int) $batch->stok;
+                $batch->increment('stok', $detail->jumlah);
+                $batch->refresh();
+                $stokSesudah = (int) $batch->stok;
+
+                MutasiStok::create([
+                    'obat_id' => $obat->id,
+                    'batch_obat_id' => $batch->id,
+                    'user_id' => Auth::id(),
+                    'jenis_mutasi' => 'penyesuaian',
+                    'jumlah' => $detail->jumlah,
+                    'stok_sebelum' => $stokSebelum,
+                    'stok_sesudah' => $stokSesudah,
+                    'referensi_tipe' => 'pembatalan_penjualan',
+                    'referensi_id' => $lockedPenjualan->id,
+                    'keterangan' => 'Pembalikan stok pembatalan penjualan #' . $lockedPenjualan->nomor_invoice . ' (' . $validated['alasan_batal'] . ')',
+                ]);
+
+                $obat->recalculateTotalStok();
+            }
+
+            $catatanLama = trim((string) ($lockedPenjualan->catatan ?? ''));
+            $catatanBaru = ($catatanLama ? $catatanLama . ' | ' : '') . 'DIBATALKAN: ' . $validated['alasan_batal'];
+
+            $lockedPenjualan->update([
+                'status' => 'dibatalkan',
+                'catatan' => $catatanBaru,
+            ]);
+
+            ActivityLog::record(
+                'Pembatalan Penjualan',
+                'Penjualan',
+                'Pemilik membatalkan penjualan #' . $lockedPenjualan->nomor_invoice . ' dan mengembalikan stok. Alasan: ' . $validated['alasan_batal']
+            );
+        });
+
+        return redirect()->route('penjualan.show', $penjualan->id)->with(
+            'success',
+            'Transaksi #' . $penjualan->nomor_invoice . ' berhasil dibatalkan dan stok batch terkait telah dikembalikan.'
+        );
     }
 
     /**

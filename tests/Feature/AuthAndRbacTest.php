@@ -22,17 +22,69 @@ class AuthAndRbacTest extends TestCase
         $response->assertRedirect('/login');
     }
 
+    public function test_login_page_hides_demo_accounts_and_renders_about_section(): void
+    {
+        $response = $this->get('/login');
+
+        $response->assertStatus(200)
+            // 1. Bagian Akun Pengujian Sistem sudah dihapus
+            ->assertDontSee('Akun Pengujian Sistem')
+            ->assertDontSee('azka-quick-demo-box', false)
+            ->assertDontSee('isiKredensial', false)
+            ->assertDontSee('password123', false)
+            // 2. Struktur login utama dipertahankan
+            ->assertSee('Rawat Lebih Baik.')
+            ->assertSee('Kelola Lebih Cerdas.')
+            ->assertSee('Masuk ke Akun Anda')
+            ->assertSee('Ingat Saya')
+            ->assertSee('Lupa Kata Sandi?')
+            // 3. Bagian About, Informasi Aplikasi, Tim Pengembang, dan Copyright tampil
+            ->assertSee('Tentang Apotek Azka Jaya Farma')
+            ->assertSee('Sistem Manajemen Apotek Azka Jaya Farma')
+            ->assertSee('Sistem Informasi Manajemen Apotek')
+            ->assertSee('Tim Pengembang')
+            ->assertSee('images/tim-pengembang.jpg', false)
+            ->assertSee('images/tim-pengembang-2.jpg', false)
+            ->assertSee('Tim Pengembang Sistem Informasi Manajemen Apotek Azka Jaya Farma')
+            ->assertSee('Anggota Tim Pengembang')
+            ->assertSee('Rajib Hakim')
+            ->assertSee('Project Manager')
+            ->assertSee('Aisyah Tul Akbar')
+            ->assertSee('System Analyst')
+            ->assertSee('Zaqqi Aulia Kenza')
+            ->assertSee('Solution/Design Lead')
+            ->assertSee('Muhammad Daffa')
+            ->assertSee('Development Lead')
+            ->assertSee('Tila Sri Wahyuni')
+            ->assertSee('Business/Requirements Lead')
+            ->assertSee('Tintia Dea Zammiati')
+            ->assertSee('QA/Documentation Lead')
+            ->assertSee('Hak Cipta Dilindungi.')
+            ->assertSee('Dikembangkan sebagai bagian dari pengembangan Sistem Informasi Manajemen Apotek Azka Jaya Farma.');
+    }
+
     public function test_user_can_login_with_valid_credentials(): void
     {
-        $user = User::where('username', 'pemilik')->first();
+        $pemilik = User::where('username', 'pemilik')->first();
+        $kasir = User::where('username', 'kasir')->first();
 
-        $response = $this->post('/login', [
-            'login' => $user->username,
+        $responsePemilik = $this->post('/login', [
+            'login' => $pemilik->username,
             'password' => 'password123',
         ]);
 
-        $response->assertRedirect('/dashboard');
-        $this->assertAuthenticatedAs($user);
+        $responsePemilik->assertRedirect('/dashboard');
+        $this->assertAuthenticatedAs($pemilik);
+
+        $this->post('/logout');
+
+        $responseKasir = $this->post('/login', [
+            'login' => $kasir->username,
+            'password' => 'password123',
+        ]);
+
+        $responseKasir->assertRedirect('/dashboard');
+        $this->assertAuthenticatedAs($kasir);
     }
 
     public function test_user_cannot_login_with_invalid_password(): void
@@ -112,5 +164,31 @@ class AuthAndRbacTest extends TestCase
 
         $response->assertRedirect('/login');
         $this->assertGuest();
+    }
+
+    public function test_profile_dropdown_excludes_dashboard_and_buka_kasir_while_preserving_identity_and_sidebar(): void
+    {
+        $pemilik = User::where('role', 'pemilik')->first();
+
+        $response = $this->actingAs($pemilik)->get('/obat');
+        $response->assertOk();
+
+        // Sidebar tetap memiliki menu Dashboard dan Kasir Penjualan
+        $response->assertSee('<span>Dashboard</span>', false);
+        $response->assertSee('<span>Kasir Penjualan</span>', false);
+
+        // Dropdown profil kanan atas tidak lagi memuat Dashboard dan Buka Kasir
+        $html = $response->getContent();
+        $dropdownPos = strpos($html, 'azka-dropdown-menu');
+        $this->assertNotFalse($dropdownPos);
+        $dropdownEnd = strpos($html, '</ul>', $dropdownPos);
+        $dropdownHtml = substr($html, $dropdownPos, $dropdownEnd - $dropdownPos);
+
+        $this->assertStringContainsString($pemilik->name, $dropdownHtml);
+        $this->assertStringContainsString($pemilik->email, $dropdownHtml);
+        $this->assertStringContainsString('Pemilik', $dropdownHtml);
+        $this->assertStringContainsString('Keluar (Logout)', $dropdownHtml);
+        $this->assertStringNotContainsString('Dashboard', $dropdownHtml);
+        $this->assertStringNotContainsString('Buka Kasir', $dropdownHtml);
     }
 }

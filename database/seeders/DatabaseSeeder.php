@@ -6,7 +6,6 @@ use App\Models\ActivityLog;
 use App\Models\BatchObat;
 use App\Models\DetailPembelian;
 use App\Models\DetailPenjualan;
-use App\Models\KategoriObat;
 use App\Models\MutasiStok;
 use App\Models\Obat;
 use App\Models\Pemasok;
@@ -43,23 +42,7 @@ class DatabaseSeeder extends Seeder
             'is_active' => true,
         ]);
 
-        // 2. Kategori Obat
-        $kategoriData = [
-            ['nama_kategori' => 'Analgesik & Antipiretik', 'deskripsi' => 'Pereda nyeri dan penurun demam'],
-            ['nama_kategori' => 'Antibiotik', 'deskripsi' => 'Pengobatan infeksi bakteri (dengan resep dokter)'],
-            ['nama_kategori' => 'Antihistamin & Alergi', 'deskripsi' => 'Pereda gejala reaksi alergi dan gatal'],
-            ['nama_kategori' => 'Vitamin & Suplemen', 'deskripsi' => 'Suplemen pendukung daya tahan tubuh dan nutrisi'],
-            ['nama_kategori' => 'Antasida & Saluran Cerna', 'deskripsi' => 'Pereda asam lambung, maag, dan gangguan pencernaan'],
-            ['nama_kategori' => 'Obat Batuk & Flu', 'deskripsi' => 'Meredakan gejala selesma, pilek, batuk berdahak/kering'],
-            ['nama_kategori' => 'Alat Kesehatan & Medis', 'deskripsi' => 'Plester, kassa, perban, termometer, spuit, dll.'],
-        ];
-
-        $kategoriMap = [];
-        foreach ($kategoriData as $kat) {
-            $kategoriMap[$kat['nama_kategori']] = KategoriObat::create($kat);
-        }
-
-        // 3. Data Pemasok / Distributor
+        // 2. Data Pemasok / Distributor
         $pemasokData = [
             [
                 'kode_pemasok' => 'SPL-001',
@@ -94,14 +77,13 @@ class DatabaseSeeder extends Seeder
             Pemasok::create($p);
         }
 
-        // 4. Data Master Obat & Batch Awal
+        // 3. Data Master Obat & Batch Awal
         $obatData = [
             [
                 'kode_obat' => 'OBT-0001',
-                'kategori_id' => $kategoriMap['Analgesik & Antipiretik']->id,
                 'nama_obat' => 'Paracetamol 500 mg',
                 'satuan' => 'Strip',
-                'golongan_obat' => 'Bebas',
+                'golongan_obat' => 'Obat Bebas (Lingkaran Hijau)',
                 'harga_beli' => 8000,
                 'harga_jual' => 12000,
                 'stok_minimum' => 15,
@@ -124,10 +106,9 @@ class DatabaseSeeder extends Seeder
             ],
             [
                 'kode_obat' => 'OBT-0002',
-                'kategori_id' => $kategoriMap['Antibiotik']->id,
                 'nama_obat' => 'Amoxicillin 500 mg',
                 'satuan' => 'Strip',
-                'golongan_obat' => 'Keras',
+                'golongan_obat' => 'Obat Keras (Lingkaran Merah / K)',
                 'harga_beli' => 11000,
                 'harga_jual' => 16000,
                 'stok_minimum' => 10,
@@ -144,10 +125,9 @@ class DatabaseSeeder extends Seeder
             ],
             [
                 'kode_obat' => 'OBT-0003',
-                'kategori_id' => $kategoriMap['Antasida & Saluran Cerna']->id,
                 'nama_obat' => 'Promag Tablet Kunyah',
                 'satuan' => 'Blister',
-                'golongan_obat' => 'Bebas',
+                'golongan_obat' => 'Obat Bebas (Lingkaran Hijau)',
                 'harga_beli' => 7000,
                 'harga_jual' => 10000,
                 'stok_minimum' => 20,
@@ -164,10 +144,9 @@ class DatabaseSeeder extends Seeder
             ],
             [
                 'kode_obat' => 'OBT-0004',
-                'kategori_id' => $kategoriMap['Vitamin & Suplemen']->id,
                 'nama_obat' => 'Enervon-C Botol 30 Tablet',
                 'satuan' => 'Botol',
-                'golongan_obat' => 'Bebas',
+                'golongan_obat' => 'Obat Bebas (Lingkaran Hijau)',
                 'harga_beli' => 42000,
                 'harga_jual' => 52000,
                 'stok_minimum' => 5,
@@ -184,10 +163,9 @@ class DatabaseSeeder extends Seeder
             ],
             [
                 'kode_obat' => 'OBT-0005',
-                'kategori_id' => $kategoriMap['Obat Batuk & Flu']->id,
                 'nama_obat' => 'OBH Tropica Plus Sirup 100ml',
                 'satuan' => 'Botol',
-                'golongan_obat' => 'Bebas Terbatas',
+                'golongan_obat' => 'Obat Bebas Terbatas (Lingkaran Biru)',
                 'harga_beli' => 19000,
                 'harga_jual' => 25000,
                 'stok_minimum' => 8,

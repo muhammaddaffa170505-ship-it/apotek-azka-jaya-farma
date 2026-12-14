@@ -50,7 +50,7 @@ class KategoriObatController extends Controller
             'Menambahkan kategori obat baru: ' . $kategori->nama_kategori
         );
 
-        return redirect()->route('kategori-obat.index')->with(
+        return redirect()->route('obat.index')->with(
             'success',
             'Kategori obat "' . $kategori->nama_kategori . '" berhasil ditambahkan.'
         );
@@ -78,7 +78,7 @@ class KategoriObatController extends Controller
             'Memperbarui kategori obat dari "' . $oldName . '" menjadi "' . $kategori_obat->nama_kategori . '"'
         );
 
-        return redirect()->route('kategori-obat.index')->with(
+        return redirect()->route('obat.index')->with(
             'success',
             'Kategori obat "' . $kategori_obat->nama_kategori . '" berhasil diperbarui.'
         );
@@ -90,7 +90,7 @@ class KategoriObatController extends Controller
     public function destroy(KategoriObat $kategori_obat): RedirectResponse
     {
         if ($kategori_obat->obats()->exists()) {
-            return back()->with(
+            return redirect()->route('obat.index')->with(
                 'error',
                 'Kategori "' . $kategori_obat->nama_kategori . '" tidak dapat dihapus karena masih digunakan oleh ' . $kategori_obat->obats()->count() . ' obat.'
             );
@@ -105,7 +105,7 @@ class KategoriObatController extends Controller
             'Menghapus kategori obat: ' . $nama
         );
 
-        return redirect()->route('kategori-obat.index')->with(
+        return redirect()->route('obat.index')->with(
             'success',
             'Kategori obat "' . $nama . '" berhasil dihapus.'
         );

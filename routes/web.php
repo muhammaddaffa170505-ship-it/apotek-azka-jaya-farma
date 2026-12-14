@@ -3,8 +3,6 @@
 use App\Http\Controllers\AktivitasController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\KategoriObatController;
-use App\Http\Controllers\KeuanganController;
 use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\ObatController;
 use App\Http\Controllers\PemasokController;
@@ -34,62 +32,55 @@ Route::middleware('guest')->group(function () {
 Route::middleware(['auth', 'role'])->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-    // Dashboard Utama
+    // Menu Utama: Dashboard
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
-    // Modul Data Master Obat & Kategori
-    Route::resource('kategori-obat', KategoriObatController::class)->except(['create', 'show', 'edit']);
+    // 1. Manajemen Apotek: Data Obat
     Route::resource('obat', ObatController::class);
 
-    // Modul Manajemen Stok (Batch, Mutasi, & FEFO)
-    Route::prefix('stok')->name('stok.')->group(function () {
-        Route::get('/masuk', [StokController::class, 'masuk'])->name('masuk');
-        Route::post('/masuk', [StokController::class, 'simpanMasuk'])->name('simpan-masuk');
-        Route::get('/keluar', [StokController::class, 'keluar'])->name('keluar');
-        Route::post('/keluar', [StokController::class, 'simpanKeluar'])->name('simpan-keluar');
-        Route::get('/riwayat', [StokController::class, 'riwayat'])->name('riwayat');
-        Route::get('/monitoring-expired', [StokController::class, 'monitoringExpired'])->name('expired');
-    });
+    // 1. Manajemen Apotek: Penerimaan Obat & Penggantian Pemasok (dari Pemasok)
+    Route::get('/penerimaan', [PembelianController::class, 'index'])->name('penerimaan.index');
+    Route::get('/penerimaan/baru', [PembelianController::class, 'create'])->name('penerimaan.create');
+    Route::post('/penerimaan', [PembelianController::class, 'store'])->name('penerimaan.store');
+    Route::post('/penerimaan/penggantian', [PembelianController::class, 'simpanPenggantian'])->name('penerimaan.penggantian.store');
+    Route::get('/penerimaan/{pembelian}', [PembelianController::class, 'show'])->name('penerimaan.show');
+    Route::post('/penerimaan/{pembelian}/pelunasan', [PembelianController::class, 'pelunasan'])->name('penerimaan.pelunasan');
+    Route::get('/penerimaan/{pembelian}/cetak', [PembelianController::class, 'cetak'])->name('penerimaan.cetak');
 
-    // Modul Transaksi Pembelian & Pemasok (PBF)
-    Route::resource('pemasok', PemasokController::class)->except(['create', 'show', 'edit']);
-    Route::get('/pembelian/baru', [PembelianController::class, 'create'])->name('pembelian.create');
-    Route::post('/pembelian', [PembelianController::class, 'store'])->name('pembelian.store');
-    Route::get('/pembelian', [PembelianController::class, 'index'])->name('pembelian.index');
-    Route::get('/pembelian/{pembelian}', [PembelianController::class, 'show'])->name('pembelian.show');
-    Route::post('/pembelian/{pembelian}/pelunasan', [PembelianController::class, 'pelunasan'])->name('pembelian.pelunasan');
-    Route::get('/pembelian/{pembelian}/cetak', [PembelianController::class, 'cetak'])->name('pembelian.cetak');
-
-    // Modul Transaksi Penjualan (POS / Kasir Pintar)
+    // 1. Manajemen Apotek: Kasir Penjualan & Riwayat Penjualan
     Route::get('/penjualan/baru', [PenjualanController::class, 'create'])->name('penjualan.create');
     Route::post('/penjualan', [PenjualanController::class, 'store'])->name('penjualan.store');
     Route::get('/penjualan', [PenjualanController::class, 'index'])->name('penjualan.index');
     Route::get('/penjualan/{penjualan}', [PenjualanController::class, 'show'])->name('penjualan.show');
     Route::get('/penjualan/{penjualan}/cetak', [PenjualanController::class, 'cetak'])->name('penjualan.cetak');
 
-    // Modul Manajemen Keuangan & Arus Kas
-    Route::get('/keuangan', [KeuanganController::class, 'index'])->name('keuangan.index');
-    Route::post('/keuangan', [KeuanganController::class, 'store'])->name('keuangan.store');
-    Route::get('/keuangan/cetak', [KeuanganController::class, 'cetak'])->name('keuangan.cetak');
-    Route::put('/keuangan/{keuangan}', [KeuanganController::class, 'update'])->name('keuangan.update');
-    Route::delete('/keuangan/{keuangan}', [KeuanganController::class, 'destroy'])->name('keuangan.destroy');
+    // 1. Manajemen Apotek: Data Pemasok
+    Route::resource('pemasok', PemasokController::class)->except(['create', 'show', 'edit']);
 
-    // Modul Laporan Penjualan & Persediaan (Kasir & Pemilik)
-    Route::get('/laporan/penjualan', [LaporanController::class, 'penjualan'])->name('laporan.penjualan');
-    Route::get('/laporan/penjualan/cetak', [LaporanController::class, 'cetakPenjualan'])->name('laporan.penjualan.cetak');
-    Route::get('/laporan/persediaan', [LaporanController::class, 'persediaan'])->name('laporan.persediaan');
-    Route::get('/laporan/persediaan/cetak', [LaporanController::class, 'cetakPersediaan'])->name('laporan.persediaan.cetak');
+    // 2. Manajemen Stok Obat: Monitoring Stok & FEFO + Penyesuaian Stok (Opname & Penggantian Pemasok)
+    Route::prefix('stok')->name('stok.')->group(function () {
+        Route::get('/monitoring', [StokController::class, 'monitoring'])->name('monitoring');
+        Route::get('/opname', [StokController::class, 'opname'])->name('opname');
+        Route::post('/opname', [StokController::class, 'simpanOpname'])->name('opname.store');
+        Route::post('/penggantian', [StokController::class, 'simpanPenggantian'])->name('penggantian.store');
+    });
 
     // Khusus Role: Pemilik (RBAC Otorisasi Penuh)
     Route::middleware('role:pemilik')->group(function () {
-        // Laporan Keuangan & Laba Rugi Komprehensif
+        // Pembatalan / Pembalikan Penjualan Terkontrol
+        Route::post('/penjualan/{penjualan}/batal', [PenjualanController::class, 'batal'])->name('penjualan.batal');
+
+        // Persetujuan / Penolakan Penyesuaian Stok (Opname)
+        Route::post('/stok/opname/{opname}/setujui', [StokController::class, 'setujuiOpname'])->name('stok.opname.approve');
+        Route::post('/stok/opname/{opname}/tolak', [StokController::class, 'tolakOpname'])->name('stok.opname.reject');
+
+        // 3. Laporan Keuangan (Satu-satunya Menu Laporan)
         Route::get('/laporan/keuangan', [LaporanController::class, 'keuangan'])->name('laporan.keuangan');
         Route::get('/laporan/keuangan/cetak', [LaporanController::class, 'cetakKeuangan'])->name('laporan.keuangan.cetak');
+        Route::get('/laporan/keuangan/export', [LaporanController::class, 'exportKeuangan'])->name('laporan.keuangan.export');
 
-        // Manajemen Pengguna (CRUD)
+        // Pengaturan Sistem: Manajemen Pengguna & Riwayat Aktivitas
         Route::resource('pengguna', UserController::class)->except(['show']);
-
-        // Riwayat Aktivitas & Audit Trail Keamanan
         Route::get('/aktivitas', [AktivitasController::class, 'index'])->name('aktivitas.index');
     });
 });

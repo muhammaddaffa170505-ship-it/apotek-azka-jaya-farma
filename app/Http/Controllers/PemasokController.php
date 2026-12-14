@@ -76,6 +76,13 @@ class PemasokController extends Controller
             'Menambahkan pemasok / PBF baru: ' . $pemasok->nama_pemasok . ' (' . $pemasok->kode_pemasok . ')'
         );
 
+        if ($request->input('redirect_to') === 'penerimaan.create') {
+            return redirect()->route('penerimaan.create', ['pemasok_id' => $pemasok->id])->with(
+                'success',
+                'Pemasok baru "' . $pemasok->nama_pemasok . '" berhasil ditambahkan dan otomatis dipilih.'
+            );
+        }
+
         return redirect()->route('pemasok.index')->with(
             'success',
             'Pemasok "' . $pemasok->nama_pemasok . '" berhasil ditambahkan.'
